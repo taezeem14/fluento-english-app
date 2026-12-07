@@ -13,8 +13,8 @@ PIPELINE_DIR = Path(__file__).resolve().parents[1]
 if str(PIPELINE_DIR) not in sys.path:
     sys.path.insert(0, str(PIPELINE_DIR))
 
-from build_pack import ALL_12_EXERCISE_TYPES, build_pack  # noqa: E402
-from sources import (  # noqa: E402
+from build_pack import ALL_12_EXERCISE_TYPES, build_pack
+from sources import (
     count_english_words,
     deduplicate_sentences,
     emoji_to_openmoji_hex,
@@ -25,7 +25,7 @@ from sources import (  # noqa: E402
     parse_kaikki_jsonl,
     parse_tatoeba_tsv,
 )
-from validate_packs import PACKS_DIR, validate_pack  # noqa: E402
+from validate_packs import PACKS_DIR, validate_pack
 
 
 def test_frequency_to_cefr_bands() -> None:

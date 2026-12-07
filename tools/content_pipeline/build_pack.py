@@ -19,7 +19,7 @@ PIPELINE_DIR = Path(__file__).resolve().parent
 if str(PIPELINE_DIR) not in sys.path:
     sys.path.insert(0, str(PIPELINE_DIR))
 
-from curriculum_data import (  # noqa: E402
+from curriculum_data import (
     CORRECTION_BANK,
     DIALOGUE_BANK,
     ROLEPLAYS,
@@ -27,7 +27,7 @@ from curriculum_data import (  # noqa: E402
     UNITS,
     build_sentences,
 )
-from sources import (  # noqa: E402
+from sources import (
     RateLimiter,
     cefr_to_difficulty,
     emoji_to_openmoji_hex,
@@ -36,7 +36,7 @@ from sources import (  # noqa: E402
     fetch_tatoeba_pairs,
     parse_kaikki_jsonl,
 )
-from vocab_lexicon import build_vocab_items  # noqa: E402
+from vocab_lexicon import build_vocab_items
 
 ROOT = PIPELINE_DIR.parents[1]
 DEFAULT_PACKS_DIR = ROOT / "assets" / "content" / "packs"
