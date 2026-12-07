@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fluento.local/schemas/content-pack-v1.json",
+  "title": "Fluento Content Pack Manifest Schema",
+  "type": "object",
+  "required": ["schema_version", "pack_id", "version", "title", "source_languages", "target_language", "content_hash", "stats"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1, "maximum": 1 },
+    "pack_id": { "type": "string", "minLength": 3 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "title": { "type": "object", "minProperties": 1 },
+    "source_languages": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "target_language": { "type": "string", "const": "en" },
+    "content_hash": { "type": "string", "minLength": 16 },
+    "stats": {
+      "type": "object",
+      "required": ["units", "skills", "lessons", "vocab_items", "sentences"],
+      "properties": {
+        "units": { "type": "integer", "minimum": 1 },
+        "skills": { "type": "integer", "minimum": 1 },
+        "lessons": { "type": "integer", "minimum": 1 },
+        "vocab_items": { "type": "integer", "minimum": 1 },
+        "sentences": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

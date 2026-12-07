@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a new learning mode, exercise type, gamification feature, or UX improvement.
+title: "feat: "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or learner need
+      description: How would this help English learners?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe how it should work offline-first.
+    validations:
+      required: true

@@ -1,0 +1,82 @@
+name: Nightly Build
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nightly:
+    name: Build Rolling Nightly APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read Flutter version
+        id: flutter_ver
+        run: echo "version=$(cat .flutter-version | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.flutter_ver.outputs.version }}
+          cache: true
+
+      - name: Ensure offline fonts & SFX assets
+        run: python3 tools/ensure_assets.py
+
+      - name: Install dependencies & codegen
+        run: |
+          flutter pub get
+          if grep -q "build_runner:" pubspec.yaml; then
+            dart run build_runner build --delete-conflicting-outputs
+          fi
+
+      - name: Build universal APK (debug-fallback signed)
+        run: |
+          flutter build apk --release \
+            --build-name="0.1.0-nightly" \
+            --build-number="${{ github.run_number }}"
+
+      - name: Package nightly artifact
+        run: |
+          mkdir -p nightly_out
+          cp build/app/outputs/flutter-apk/app-release.apk nightly_out/Fluento-nightly-universal.apk
+          (cd nightly_out && sha256sum Fluento-nightly-universal.apk > SHA256SUMS.txt)
+
+      - name: Replace rolling nightly release & tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
+          git tag -f nightly "${{ github.sha }}"
+          git push -f origin nightly
+
+      - name: Publish rolling nightly pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nightly
+          name: "Fluento Nightly (${{ github.run_number }})"
+          prerelease: true
+          body: |
+            Rolling nightly test build from `main` (`${{ github.sha }}`).
+            Signed with debug-fallback keystore — for testing only!
+          files: nightly_out/*
