@@ -71,7 +71,7 @@ jobs:
           git push -f origin nightly
 
       - name: Publish rolling nightly pre-release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: nightly
           name: "Fluento Nightly (${{ github.run_number }})"
