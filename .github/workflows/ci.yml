@@ -39,8 +39,20 @@ jobs:
           flutter-version: ${{ steps.flutter_ver.outputs.version }}
           cache: true
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Ensure offline fonts & SFX assets
-        run: python3 tools/ensure_assets.py
+        run: python tools/ensure_assets.py
+
+      - name: Ensure v1 offline content pack JSONs
+        run: |
+          if [ ! -f assets/content/packs/core_en_ur_v1/sentences.json ]; then
+            pip install -q requests
+            python tools/content_pipeline/build_pack.py --pack-id core_en_ur_v1 --offline-seed
+          fi
 
       - name: Install Flutter dependencies
         run: flutter pub get
@@ -117,6 +129,12 @@ jobs:
             ruff check tools/content_pipeline
           fi
 
+      - name: Ensure v1 offline content pack JSONs
+        run: |
+          if [ ! -f assets/content/packs/core_en_ur_v1/sentences.json ]; then
+            python tools/content_pipeline/build_pack.py --pack-id core_en_ur_v1 --offline-seed
+          fi
+
       - name: Run Python pipeline tests
         run: |
           if [ -d tools/content_pipeline/tests ]; then
@@ -135,8 +153,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install jsonschema
-        run: pip install jsonschema
+      - name: Install jsonschema & requests
+        run: pip install jsonschema requests
+
+      - name: Ensure v1 offline content pack JSONs
+        run: |
+          if [ ! -f assets/content/packs/core_en_ur_v1/sentences.json ]; then
+            python tools/content_pipeline/build_pack.py --pack-id core_en_ur_v1 --offline-seed
+          fi
 
       - name: Validate lesson packs against JSON Schema
         run: |
