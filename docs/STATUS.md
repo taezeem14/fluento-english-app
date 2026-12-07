@@ -1,6 +1,6 @@
 # Fluento Build Status
 
-> Last updated: Phase 1 Complete
+> Last updated: Phase 2 Complete
 > Repository: https://github.com/taezeem14/fluento-english-app
 
 ## Phase Progress
@@ -9,7 +9,7 @@
 | --- | --- | --- | --- |
 | Phase 0 | Project scaffold, BLUE Design System, repo, templates, CI/CD, docs | Complete | [#1](https://github.com/taezeem14/fluento-english-app/issues/1) |
 | Phase 1 | Drift DB, migrations, seeding, domain logic + tests, Python content pipeline | Complete | [#2](https://github.com/taezeem14/fluento-english-app/issues/2) |
-| Phase 2 | Onboarding, multi-profile, adaptive placement test, Home path, GoRouter | Pending | [#3](https://github.com/taezeem14/fluento-english-app/issues/3) |
+| Phase 2 | Onboarding, multi-profile, adaptive placement test, Home path, GoRouter | Complete | [#3](https://github.com/taezeem14/fluento-english-app/issues/3) |
 | Phase 3 | Lesson Player & all 12 exercise widgets + state restore | Pending | [#4](https://github.com/taezeem14/fluento-english-app/issues/4) |
 | Phase 4 | Gamification (hearts, streaks, gems, shop, quests, leagues, 40+ achievements) & SRS Practice Hub | Pending | [#5](https://github.com/taezeem14/fluento-english-app/issues/5) |
 | Phase 5 | Audio/TTS, speaking scoring, listening, offline translator & dictionary | Pending | [#6](https://github.com/taezeem14/fluento-english-app/issues/6) |

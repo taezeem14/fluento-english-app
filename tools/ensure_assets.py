@@ -1,10 +1,11 @@
-"""Ensure bundled offline SIL OFL fonts and original CC0 WAV SFX exist."""
+"""Ensure bundled offline SIL OFL fonts, original CC0 WAV SFX, and BLUE launcher icons exist."""
 
 from __future__ import annotations
 
 import math
 import struct
 import wave
+import zlib
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -75,7 +76,79 @@ def ensure_fonts() -> None:
             dest.write_bytes(resp.read())
 
 
+def _png_chunk(tag: bytes, data: bytes) -> bytes:
+    crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+    return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", crc)
+
+
+def _render_bolt_icon_png(size: int) -> bytes:
+    """Render an original BLUE Bolt mascot launcher icon as an RGBA PNG."""
+    rows: list[bytes] = []
+    cx = (size - 1) / 2.0
+    cy = (size - 1) / 2.0
+    r_outer = size * 0.46
+    r_core = size * 0.13
+    for y in range(size):
+        row = bytearray([0])
+        ny = (y - cy) / (size / 2.0)
+        for x in range(size):
+            nx = (x - cx) / (size / 2.0)
+            dist = math.hypot(x - cx, y - cy)
+            # Rounded square background (#1CB0F6 -> #1899D6)
+            box = max(abs(nx), abs(ny))
+            if box > 0.96:
+                row.extend((0, 0, 0, 0))
+                continue
+            r, g, b, a = (28, 176, 246, 255) if y < cy else (24, 153, 214, 255)
+            # Bolt circular head silhouette
+            if dist < r_outer * 0.78:
+                r, g, b = 132, 216, 255  # #84D8FF body highlight
+                if dist < r_outer * 0.68:
+                    r, g, b = 28, 176, 246
+            # Expressive eyes
+            eye_l = math.hypot(nx + 0.22, ny + 0.08)
+            eye_r = math.hypot(nx - 0.22, ny + 0.08)
+            if eye_l < 0.13 or eye_r < 0.13:
+                r, g, b = 255, 255, 255
+                if eye_l < 0.06 or eye_r < 0.06:
+                    r, g, b = 19, 31, 36
+            # Glowing cyan arc-reactor chest core
+            core_d = math.hypot(x - cx, y - (cy + size * 0.2))
+            if core_d < r_core:
+                r, g, b = 224, 247, 255
+            row.extend((r, g, b, a))
+        rows.append(bytes(row))
+    raw = zlib.compress(b"".join(rows), level=6)
+    ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", ihdr)
+        + _png_chunk(b"IDAT", raw)
+        + _png_chunk(b"IEND", b"")
+    )
+
+
+def ensure_launcher_icons() -> None:
+    targets: list[tuple[Path, int]] = [
+        (ROOT / "android/app/src/main/res/mipmap-mdpi/ic_launcher.png", 48),
+        (ROOT / "android/app/src/main/res/mipmap-hdpi/ic_launcher.png", 72),
+        (ROOT / "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png", 96),
+        (ROOT / "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png", 144),
+        (ROOT / "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", 192),
+        (ROOT / "web/favicon.png", 32),
+        (ROOT / "web/icons/Icon-192.png", 192),
+        (ROOT / "web/icons/Icon-512.png", 512),
+        (ROOT / "web/icons/Icon-maskable-192.png", 192),
+        (ROOT / "web/icons/Icon-maskable-512.png", 512),
+    ]
+    for path, px in targets:
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(_render_bolt_icon_png(px))
+
+
 if __name__ == "__main__":
     ensure_sfx()
     ensure_fonts()
-    print("Fluento offline fonts and original SFX verified.")
+    ensure_launcher_icons()
+    print("Fluento offline fonts, original SFX, and launcher icons verified.")
