@@ -165,7 +165,7 @@ jobs:
           } > release_notes.md
 
       - name: Upload workflow artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fluento-release-${{ steps.meta.outputs.tag }}
           path: release_artifacts/*
