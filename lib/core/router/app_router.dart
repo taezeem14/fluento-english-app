@@ -1,13 +1,12 @@
 import 'dart:async';
 
-import 'package:fluento/core/database/app_database.dart';
-import 'package:fluento/core/database/database_providers.dart';
 import 'package:fluento/core/utils/l10n_map.dart';
 import 'package:fluento/design_system/design_system.dart';
 import 'package:fluento/features/home/presentation/guidebook_screen.dart';
 import 'package:fluento/features/home/presentation/home_path_screen.dart';
 import 'package:fluento/features/home/presentation/jump_ahead_screen.dart';
 import 'package:fluento/features/home/presentation/profile_switcher_screen.dart';
+import 'package:fluento/features/lesson/presentation/lesson_player_screen.dart';
 import 'package:fluento/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:fluento/features/onboarding/presentation/placement_test_screen.dart';
 import 'package:fluento/features/onboarding/presentation/splash_screen.dart';
@@ -171,7 +170,7 @@ final Provider<GoRouter> goRouterProvider = Provider<GoRouter>((ref) {
         name: 'lesson',
         builder: (context, state) {
           final lessonId = state.pathParameters['lessonId'] ?? '';
-          return LessonLaunchBridgeScreen(lessonId: lessonId);
+          return LessonPlayerScreen(lessonId: lessonId);
         },
       ),
       GoRoute(
@@ -519,180 +518,4 @@ class _ProfileHubTab extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Phase 2 Lesson launch bridge screen that loads the selected [Lesson] and
-/// its [Exercise] list from SQLite, ready for the Phase 3 interactive player.
-class LessonLaunchBridgeScreen extends ConsumerStatefulWidget {
-  const LessonLaunchBridgeScreen({required this.lessonId, super.key});
-
-  final String lessonId;
-
-  @override
-  ConsumerState<LessonLaunchBridgeScreen> createState() =>
-      _LessonLaunchBridgeScreenState();
-}
-
-class _LessonLaunchBridgeScreenState
-    extends ConsumerState<LessonLaunchBridgeScreen> {
-  late Future<_LessonPreviewData> _previewFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _previewFuture = _load();
-  }
-
-  Future<_LessonPreviewData> _load() async {
-    final contentDao = ref.read(contentDaoProvider);
-    final lesson = await contentDao.getLessonById(widget.lessonId);
-    final exercises = await contentDao.getExercisesForLesson(widget.lessonId);
-    return _LessonPreviewData(lesson: lesson, exercises: exercises);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.fluentoPalette;
-    final textTheme = Theme.of(context).textTheme;
-    final uiLang = ref.watch(effectiveUiLanguageProvider);
-    final nativeLang = ref.watch(effectiveNativeLanguageProvider);
-
-    return Scaffold(
-      backgroundColor: palette.background,
-      appBar: AppBar(title: const Text('Lesson Preview')),
-      body: FutureBuilder<_LessonPreviewData>(
-        future: _previewFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final lesson = snapshot.data?.lesson;
-          final exercises = snapshot.data?.exercises ?? const <Exercise>[];
-          if (lesson == null) {
-            return EmptyStateView(
-              mood: MascotMood.sad,
-              title: 'Lesson not found',
-              subtitle: 'Could not locate lesson ${widget.lessonId}.',
-              actionLabel: 'BACK TO PATH',
-              onAction: () => context.go(AppRoutes.home),
-            );
-          }
-
-          final title = L10nMap.resolve(
-            lesson.titleJson,
-            uiLang,
-            fallback: lesson.id,
-          );
-          final objectives = L10nMap.decodeJsonList(
-            lesson.objectivesJson,
-          ).whereType<String>().toList();
-          final grammarNote = L10nMap.resolve(
-            lesson.grammarNoteJson,
-            nativeLang,
-          );
-
-          return Padding(
-            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Expanded(
-                  child: ListView(
-                    children: <Widget>[
-                      const Center(
-                        child: MascotView(mood: MascotMood.happy, size: 108),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      BidiText(
-                        title,
-                        languageCode: uiLang,
-                        textAlign: TextAlign.center,
-                        style: textTheme.headlineMedium,
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          XpChip(xp: lesson.xpReward, showPlus: true),
-                          const SizedBox(width: AppSpacing.xs),
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: palette.surface,
-                              borderRadius: AppRadii.pillAll,
-                              border: Border.all(color: palette.border),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.symmetric(
-                                horizontal: AppSpacing.sm,
-                                vertical: AppSpacing.xxs + 2,
-                              ),
-                              child: Text(
-                                '${exercises.length} exercises ready',
-                                style: textTheme.labelMedium,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (objectives.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: AppSpacing.lg),
-                        Text('Objectives', style: textTheme.titleLarge),
-                        const SizedBox(height: AppSpacing.xs),
-                        ExerciseCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              for (final obj in objectives) ...<Widget>[
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Icon(
-                                      Icons.check_rounded,
-                                      size: 18,
-                                      color: palette.success,
-                                    ),
-                                    const SizedBox(width: AppSpacing.xs),
-                                    Expanded(child: Text(obj)),
-                                  ],
-                                ),
-                                const SizedBox(height: AppSpacing.xxs),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (grammarNote.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: AppSpacing.md),
-                        Text('Grammar Tip', style: textTheme.titleLarge),
-                        const SizedBox(height: AppSpacing.xs),
-                        ExerciseCard(
-                          backgroundColor: palette.surface,
-                          child: BidiText(
-                            grammarNote,
-                            languageCode: nativeLang,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                ChunkyButton(
-                  label: 'BACK TO LEARNING PATH',
-                  onPressed: () => context.pop(),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _LessonPreviewData {
-  const _LessonPreviewData({required this.lesson, required this.exercises});
-
-  final Lesson? lesson;
-  final List<Exercise> exercises;
 }
