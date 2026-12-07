@@ -3,15 +3,57 @@
   "$id": "https://fluento.local/schemas/content-pack-v1.json",
   "title": "Fluento Content Pack Manifest Schema",
   "type": "object",
-  "required": ["schema_version", "pack_id", "version", "title", "source_languages", "target_language", "content_hash", "stats"],
+  "required": [
+    "schema_version",
+    "pack_id",
+    "version",
+    "title",
+    "source_languages",
+    "target_language",
+    "content_hash",
+    "stats",
+    "lesson_files"
+  ],
   "properties": {
     "schema_version": { "type": "integer", "minimum": 1, "maximum": 1 },
-    "pack_id": { "type": "string", "minLength": 3 },
+    "pack_id": { "type": "string", "minLength": 3, "pattern": "^[a-z0-9_]+$" },
     "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
-    "title": { "type": "object", "minProperties": 1 },
-    "source_languages": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "title": {
+      "type": "object",
+      "required": ["en", "ur"],
+      "minProperties": 2,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "source_languages": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["ur", "hi", "ar", "ps", "bn"] },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "target_language": { "type": "string", "const": "en" },
-    "content_hash": { "type": "string", "minLength": 16 },
+    "cefr_range": { "type": "string", "pattern": "^(A1|A2|B1|B2)-(A1|A2|B1|B2)$" },
+    "generated_mode": { "type": "string", "enum": ["offline-seed", "fetch-remote"] },
+    "license": { "type": "string", "minLength": 3 },
+    "content_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "lesson_files": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^lessons/[a-z0-9_]+\\.json$" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "files": {
+      "type": "object",
+      "properties": {
+        "units": { "type": "string" },
+        "vocab": { "type": "string" },
+        "sentences": { "type": "string" },
+        "roleplays": { "type": "string" }
+      }
+    },
     "stats": {
       "type": "object",
       "required": ["units", "skills", "lessons", "vocab_items", "sentences"],
@@ -19,8 +61,10 @@
         "units": { "type": "integer", "minimum": 1 },
         "skills": { "type": "integer", "minimum": 1 },
         "lessons": { "type": "integer", "minimum": 1 },
+        "exercises": { "type": "integer", "minimum": 1 },
         "vocab_items": { "type": "integer", "minimum": 1 },
-        "sentences": { "type": "integer", "minimum": 1 }
+        "sentences": { "type": "integer", "minimum": 1 },
+        "roleplays": { "type": "integer", "minimum": 1 }
       }
     }
   }
