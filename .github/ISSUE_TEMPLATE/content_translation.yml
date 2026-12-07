@@ -1,0 +1,31 @@
+name: Content / Translation Issue
+description: Report a typo, unnatural Urdu/Hindi/Arabic/Pashto/Bengali translation, or grammar note error.
+title: "content: "
+labels: ["content"]
+body:
+  - type: input
+    id: lesson_id
+    attributes:
+      label: Unit / Skill / Lesson ID
+      placeholder: e.g. u1_s1_l1
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language
+      options:
+        - Urdu (ur)
+        - Hindi (hi)
+        - Arabic (ar)
+        - Pashto (ps)
+        - Bengali (bn)
+        - English (en)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Current text vs suggested correction
+    validations:
+      required: true

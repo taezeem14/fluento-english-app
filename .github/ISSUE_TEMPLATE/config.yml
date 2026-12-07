@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Roadmap & Architecture Docs
+    url: https://github.com/taezeem14/fluento-english-app/tree/main/docs
+    about: Check current progress, design decisions, and architecture before opening an issue.

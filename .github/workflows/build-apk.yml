@@ -1,0 +1,196 @@
+name: Build & Release APK
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v0.1.0-beta.1)"
+        required: true
+        default: "v0.1.0-beta.1"
+      prerelease:
+        description: "Mark as pre-release?"
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build Signed APKs, AAB & Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read Flutter version
+        id: flutter_ver
+        run: echo "version=$(cat .flutter-version | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve release metadata
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.version }}"
+            PRERELEASE="${{ github.event.inputs.prerelease }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            if [[ "$TAG" == *"-beta"* || "$TAG" == *"-rc"* || "$TAG" == *"-alpha"* ]]; then
+              PRERELEASE="true"
+            else
+              PRERELEASE="false"
+            fi
+          fi
+          VERSION_NAME="${TAG#v}"
+          BUILD_NUMBER="${{ github.run_number }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.flutter_ver.outputs.version }}
+          cache: true
+
+      - name: Ensure offline fonts & SFX assets
+        run: python3 tools/ensure_assets.py
+
+      - name: Install dependencies & codegen
+        run: |
+          flutter pub get
+          if grep -q "build_runner:" pubspec.yaml; then
+            dart run build_runner build --delete-conflicting-outputs
+          fi
+
+      - name: Gate release on green analyze & tests
+        run: |
+          flutter analyze --fatal-infos
+          flutter test
+
+      - name: Configure Android release signing (or debug fallback)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > android/app/release-keystore.jks
+            cat <<EOF > android/key.properties
+          storePassword=$KEYSTORE_PASS
+          keyPassword=$KEY_PASS
+          keyAlias=$KEY_ALIAS
+          storeFile=release-keystore.jks
+          EOF
+            echo "SIGNING_MODE=release" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Signing secrets not configured; falling back to debug keystore."
+            echo "SIGNING_MODE=debug-fallback" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build split-per-ABI APKs
+        run: |
+          flutter build apk --release --split-per-abi \
+            --build-name="${{ steps.meta.outputs.version_name }}" \
+            --build-number="${{ steps.meta.outputs.build_number }}"
+
+      - name: Build universal APK
+        run: |
+          flutter build apk --release \
+            --build-name="${{ steps.meta.outputs.version_name }}" \
+            --build-number="${{ steps.meta.outputs.build_number }}"
+
+      - name: Build Android App Bundle (AAB)
+        run: |
+          flutter build appbundle --release \
+            --build-name="${{ steps.meta.outputs.version_name }}" \
+            --build-number="${{ steps.meta.outputs.build_number }}"
+
+      - name: Rename artifacts & compute SHA256SUMS
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          mkdir -p release_artifacts
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "release_artifacts/Fluento-${TAG}-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "release_artifacts/Fluento-${TAG}-armeabi-v7a.apk"
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk "release_artifacts/Fluento-${TAG}-x86_64.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "release_artifacts/Fluento-${TAG}-universal.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "release_artifacts/Fluento-${TAG}.aab"
+          (cd release_artifacts && sha256sum Fluento-* > SHA256SUMS.txt)
+
+      - name: Generate release notes from Conventional Commits
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || echo "")
+          RANGE="${PREV_TAG:+${PREV_TAG}..}HEAD"
+          {
+            echo "## Fluento ${TAG} — Offline English for Urdu Speakers"
+            echo ""
+            echo "Fresh build just dropped. Zero internet required, zero tracking, 100% yours."
+            echo ""
+            echo "### New"
+            git log "$RANGE" --pretty=format:"- %s (%h)" --grep="^feat" || true
+            echo ""
+            echo "### Improved"
+            git log "$RANGE" --pretty=format:"- %s (%h)" --grep="^perf\|^refactor\|^content\|^design" || true
+            echo ""
+            echo "### Fixed"
+            git log "$RANGE" --pretty=format:"- %s (%h)" --grep="^fix" || true
+            echo ""
+            echo "### Under the hood"
+            git log "$RANGE" --pretty=format:"- %s (%h)" --grep="^ci\|^chore\|^docs\|^test" || true
+            echo ""
+            echo "---"
+            echo "**Signing mode:** \`${SIGNING_MODE}\` | **Build:** #${{ steps.meta.outputs.build_number }}"
+            echo "**Tip:** Most modern Android phones use \`arm64-v8a.apk\`. Not sure? Grab \`universal.apk\`."
+          } > release_notes.md
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fluento-release-${{ steps.meta.outputs.tag }}
+          path: release_artifacts/*
+          retention-days: 14
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Fluento ${{ steps.meta.outputs.tag }}"
+          body_path: release_notes.md
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          files: release_artifacts/*
+
+      - name: Write build summary
+        run: |
+          {
+            echo "## Release Build Summary (${{ steps.meta.outputs.tag }})"
+            echo ""
+            echo "| Artifact | Size |"
+            echo "| --- | --- |"
+            for f in release_artifacts/Fluento-*; do
+              SIZE=$(du -h "$f" | cut -f1)
+              echo "| $(basename "$f") | ${SIZE} |"
+            done
+            echo ""
+            echo "Download from [Releases](https://github.com/${{ github.repository }}/releases/tag/${{ steps.meta.outputs.tag }})"
+          } >> "$GITHUB_STEP_SUMMARY"

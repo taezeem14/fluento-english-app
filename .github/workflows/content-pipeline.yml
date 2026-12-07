@@ -1,0 +1,64 @@
+name: Content Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      pack_id:
+        description: "Content pack ID to regenerate"
+        required: true
+        default: "core_en_ur_v1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: content-pipeline
+  cancel-in-progress: true
+
+jobs:
+  generate-content:
+    name: Run Content Pipeline & Open PR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/content_pipeline/requirements.txt
+
+      - name: Install pipeline dependencies
+        run: |
+          pip install -r tools/content_pipeline/requirements.txt
+
+      - name: Run content pipeline
+        run: |
+          python tools/content_pipeline/build_pack.py --pack-id "${{ github.event.inputs.pack_id }}" --offline-seed
+
+      - name: Validate generated content packs
+        run: |
+          python tools/content_pipeline/validate_packs.py
+
+      - name: Open PR if content changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "$(git status --porcelain assets/content)" ]; then
+            BRANCH="content/regenerate-${{ github.run_number }}"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$BRANCH"
+            git add assets/content
+            git commit -m "content: regenerate pack ${{ github.event.inputs.pack_id }}"
+            git push -u origin "$BRANCH"
+            gh pr create \
+              --title "content: regenerate ${{ github.event.inputs.pack_id }}" \
+              --body "Automated content pack regeneration validated against JSON Schema." \
+              --label "content"
+          else
+            echo "No content changes detected."
+          fi

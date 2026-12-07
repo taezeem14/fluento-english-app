@@ -1,0 +1,12 @@
+{
+  "aiTutorTier2Byok": true,
+  "aiTutorTier3OnDeviceLlm": false,
+  "offlineTranslator": true,
+  "onlineDictionaryCache": true,
+  "qrProgressShare": true,
+  "weekendAmulet": true,
+  "speedBonusXp": true,
+  "designSystemGalleryInSettings": true,
+  "speakingExercises": true,
+  "multiProfile": true
+}

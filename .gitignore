@@ -1,0 +1,66 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# Local prompt scratch file
+Prompt.md
+
+# IntelliJ / Android Studio / VS Code
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android signing secrets (NEVER COMMIT)
+android/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+*.pem
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/.gradle/
+/android/local.properties
+
+# Coverage
+coverage/
+lcov.info
+
+# Python content pipeline
+tools/content_pipeline/.venv/
+tools/content_pipeline/__pycache__/
+tools/content_pipeline/.pytest_cache/
+tools/content_pipeline/.ruff_cache/
+tools/content_pipeline/raw_data/
+**/__pycache__/
+*.py[cod]
