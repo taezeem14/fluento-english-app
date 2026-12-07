@@ -179,6 +179,18 @@ class _SeededTestContentService extends ContentSeedService {
   }
 }
 
+/// Pumps frames until [finder] matches or [maxAttempts] elapses, then settles.
+Future<void> _pumpUntilFound(
+  WidgetTester tester,
+  Finder finder, {
+  int maxAttempts = 60,
+}) async {
+  for (var i = 0; i < maxAttempts && finder.evaluate().isEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await _flushAsync(tester);
+}
+
 Future<AppDatabase> _pumpFluentoApp(WidgetTester tester) async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
 
@@ -194,7 +206,7 @@ Future<AppDatabase> _pumpFluentoApp(WidgetTester tester) async {
     ),
   );
 
-  await _flushAsync(tester);
+  await _pumpUntilFound(tester, find.byType(OnboardingScreen));
   return db;
 }
 
