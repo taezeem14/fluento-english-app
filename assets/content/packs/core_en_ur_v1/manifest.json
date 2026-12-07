@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "pack_id": "core_en_ur_v1",
+  "version": "1.0.0",
+  "title": {
+    "en": "Fluento Core English (A1–B2)",
+    "ur": "فلوئنٹو بنیادی انگریزی کورس (A1–B2)",
+    "hi": "फ्लुएंटो कोर अंग्रेज़ी कोर्स (A1–B2)",
+    "ar": "دورة فلوينتو الأساسية للإنجليزية (A1–B2)",
+    "ps": "د فلوینټو بنسټیز انګلیسي کورس (A1–B2)",
+    "bn": "ফ্লুয়েন্টো কোর ইংরেজি কোর্স (A1–B2)"
+  },
+  "description": {
+    "en": "Complete offline-first English course for Urdu, Hindi, Arabic, Pashto & Bengali speakers.",
+    "ur": "اردو، ہندی، عربی، پشتو اور بنگالی بولنے والوں کے لیے مکمل آف لائن انگریزی کورس۔"
+  },
+  "source_languages": [
+    "ur",
+    "hi",
+    "ar",
+    "ps",
+    "bn"
+  ],
+  "target_language": "en",
+  "cefr_range": "A1-B2",
+  "generated_mode": "offline-seed",
+  "license": "CC-BY-SA-4.0 / MIT (see ATTRIBUTIONS.md)",
+  "content_hash": "84e32e755a949aa184ac058cef119521408b454b84603b210dce72c672285f70",
+  "lesson_files": [
+    "lessons/unit_1.json",
+    "lessons/unit_2.json",
+    "lessons/unit_3.json",
+    "lessons/unit_4.json",
+    "lessons/unit_5.json",
+    "lessons/unit_6.json"
+  ],
+  "files": {
+    "units": "units.json",
+    "vocab": "vocab.json",
+    "sentences": "sentences.json",
+    "roleplays": "roleplays.json"
+  },
+  "stats": {
+    "units": 6,
+    "skills": 30,
+    "lessons": 180,
+    "exercises": 1260,
+    "vocab_items": 1200,
+    "sentences": 2500,
+    "roleplays": 6
+  }
+}

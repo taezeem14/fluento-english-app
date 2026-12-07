@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fluento.local/schemas/lesson-v1.json",
+  "title": "Fluento Lesson Schema v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "unit_id",
+    "skill_id",
+    "order_index",
+    "title",
+    "objectives",
+    "grammar_note",
+    "exercises"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "minLength": 3 },
+    "unit_id": { "type": "string", "pattern": "^unit_[1-9][0-9]*$" },
+    "skill_id": { "type": "string", "minLength": 3 },
+    "order_index": { "type": "integer", "minimum": 0 },
+    "cefr": { "type": "string", "enum": ["A1", "A2", "B1", "B2"] },
+    "estimated_minutes": { "type": "integer", "minimum": 1, "maximum": 30 },
+    "title": { "$ref": "#/$defs/fullMultilangText" },
+    "objectives": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 3 },
+      "minItems": 1
+    },
+    "grammar_note": { "$ref": "#/$defs/fullMultilangText" },
+    "vocab_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 2 }
+    },
+    "exercises": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/exercise" }
+    }
+  },
+  "$defs": {
+    "fullMultilangText": {
+      "type": "object",
+      "required": ["en", "ur", "hi", "ar", "ps", "bn"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "ur": { "type": "string", "minLength": 1 },
+        "hi": { "type": "string", "minLength": 1 },
+        "ar": { "type": "string", "minLength": 1 },
+        "ps": { "type": "string", "minLength": 1 },
+        "bn": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "coreMultilangText": {
+      "type": "object",
+      "required": ["en", "ur"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "ur": { "type": "string", "minLength": 1 },
+        "hi": { "type": "string", "minLength": 1 },
+        "ar": { "type": "string", "minLength": 1 },
+        "ps": { "type": "string", "minLength": 1 },
+        "bn": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "exercise": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "prompt",
+        "payload",
+        "hints",
+        "explanation",
+        "difficulty",
+        "tags"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 3 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "multiple_choice",
+            "word_bank",
+            "translate_to_en",
+            "translate_to_native",
+            "listening",
+            "speaking",
+            "match_pairs",
+            "fill_blank",
+            "tap_hear",
+            "flashcard",
+            "dialogue",
+            "sentence_correction"
+          ]
+        },
+        "prompt": { "$ref": "#/$defs/coreMultilangText" },
+        "payload": { "type": "object", "minProperties": 1 },
+        "hints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/coreMultilangText" },
+          "minItems": 1
+        },
+        "explanation": { "$ref": "#/$defs/coreMultilangText" },
+        "difficulty": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "multiple_choice" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["question", "options", "correct_option_id", "mode"],
+                "properties": {
+                  "question": { "type": "string", "minLength": 1 },
+                  "mode": { "type": "string", "enum": ["text", "image"] },
+                  "correct_option_id": { "type": "string", "minLength": 1 },
+                  "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "text"],
+                      "properties": {
+                        "id": { "type": "string", "minLength": 1 },
+                        "text": { "type": "string", "minLength": 1 },
+                        "emoji": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "word_bank" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["source_text", "correct_tokens", "distractor_tokens", "accepted_answers"],
+                "properties": {
+                  "source_text": { "type": "string", "minLength": 1 },
+                  "correct_tokens": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+                  "distractor_tokens": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                  "accepted_answers": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "translate_to_en" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["source_text", "source_lang", "accepted_answers", "word_bank_tokens"],
+                "properties": {
+                  "source_text": { "type": "string", "minLength": 1 },
+                  "source_lang": { "type": "string" },
+                  "accepted_answers": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                  "word_bank_tokens": { "type": "array", "items": { "type": "string" }, "minItems": 2 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "translate_to_native" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["source_text", "target_lang", "accepted_answers", "word_bank_tokens", "is_rtl"],
+                "properties": {
+                  "source_text": { "type": "string", "minLength": 1 },
+                  "target_lang": { "type": "string" },
+                  "accepted_answers": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                  "word_bank_tokens": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+                  "is_rtl": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "listening" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["audio_text", "accepted_answers", "word_bank_tokens", "slow_rate"],
+                "properties": {
+                  "audio_text": { "type": "string", "minLength": 1 },
+                  "accepted_answers": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                  "word_bank_tokens": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+                  "slow_rate": { "type": "number", "minimum": 0.4, "maximum": 0.9 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "speaking" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["target_text", "translation_ur", "min_similarity"],
+                "properties": {
+                  "target_text": { "type": "string", "minLength": 1 },
+                  "translation_ur": { "type": "string", "minLength": 1 },
+                  "min_similarity": { "type": "number", "minimum": 0.5, "maximum": 1.0 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "match_pairs" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["pairs"],
+                "properties": {
+                  "pairs": {
+                    "type": "array",
+                    "minItems": 3,
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "left", "right"],
+                      "properties": {
+                        "id": { "type": "string" },
+                        "left": { "type": "string" },
+                        "right": { "type": "string" },
+                        "emoji": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "fill_blank" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["sentence_template", "blank_answer", "options", "accepted_answers"],
+                "properties": {
+                  "sentence_template": { "type": "string", "pattern": "___" },
+                  "blank_answer": { "type": "string", "minLength": 1 },
+                  "options": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+                  "accepted_answers": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "tap_hear" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["audio_text", "options", "correct_option_id"],
+                "properties": {
+                  "audio_text": { "type": "string", "minLength": 1 },
+                  "correct_option_id": { "type": "string", "minLength": 1 },
+                  "options": {
+                    "type": "array",
+                    "minItems": 3,
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "text"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "flashcard" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["vocab_id", "word", "pos", "phonetic", "translation_ur", "example_en", "example_ur"],
+                "properties": {
+                  "vocab_id": { "type": "string", "minLength": 2 },
+                  "word": { "type": "string", "minLength": 1 },
+                  "pos": { "type": "string", "minLength": 1 },
+                  "phonetic": { "type": "string", "minLength": 1 },
+                  "translation_ur": { "type": "string", "minLength": 1 },
+                  "example_en": { "type": "string", "minLength": 3 },
+                  "example_ur": { "type": "string", "minLength": 2 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "dialogue" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["turns", "options", "correct_option_id"],
+                "properties": {
+                  "turns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": ["speaker", "text_en", "text_ur"]
+                    }
+                  },
+                  "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "text_en", "text_ur"]
+                    }
+                  },
+                  "correct_option_id": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "sentence_correction" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "required": ["incorrect_sentence", "error_token", "corrected_sentence", "accepted_answers", "options"],
+                "properties": {
+                  "incorrect_sentence": { "type": "string", "minLength": 3 },
+                  "error_token": { "type": "string", "minLength": 1 },
+                  "corrected_sentence": { "type": "string", "minLength": 3 },
+                  "accepted_answers": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                  "options": { "type": "array", "items": { "type": "string" }, "minItems": 2 }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
