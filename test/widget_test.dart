@@ -82,7 +82,11 @@ void main() {
     );
 
     await tester.pump();
-    for (var i = 0; i < 60 && find.byType(OnboardingScreen).evaluate().isEmpty; i++) {
+    for (
+      var i = 0;
+      i < 60 && find.byType(OnboardingScreen).evaluate().isEmpty;
+      i++
+    ) {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
