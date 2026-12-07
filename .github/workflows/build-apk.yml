@@ -72,8 +72,22 @@ jobs:
           flutter-version: ${{ steps.flutter_ver.outputs.version }}
           cache: true
 
-      - name: Ensure offline fonts & SFX assets
-        run: python3 tools/ensure_assets.py
+      - name: Ensure offline fonts, SFX & Android launcher assets
+        run: |
+          python3 tools/ensure_assets.py
+          if [ ! -f assets/content/packs/core_en_ur_v1/sentences.json ]; then
+            python3 tools/content_pipeline/build_pack.py --pack-id core_en_ur_v1 --offline-seed
+          fi
+          if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
+            mkdir -p /tmp/fl_tpl
+            (cd /tmp/fl_tpl && flutter create --platforms=android --no-pub tpl_app >/dev/null)
+            cp /tmp/fl_tpl/tpl_app/android/gradlew android/gradlew
+            cp /tmp/fl_tpl/tpl_app/android/gradlew.bat android/gradlew.bat
+            mkdir -p android/gradle/wrapper
+            cp /tmp/fl_tpl/tpl_app/android/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/gradle-wrapper.jar
+            chmod +x android/gradlew
+            rm -rf /tmp/fl_tpl
+          fi
 
       - name: Install dependencies & codegen
         run: |
