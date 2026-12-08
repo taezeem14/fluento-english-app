@@ -6,6 +6,7 @@ import 'package:fluento/core/database/database_providers.dart';
 import 'package:fluento/core/utils/l10n_map.dart';
 import 'package:fluento/design_system/design_system.dart';
 import 'package:fluento/features/gamification/presentation/gamification_providers.dart';
+import 'package:fluento/features/lesson/presentation/online_lesson_creator_sheet.dart';
 import 'package:fluento/features/practice/presentation/practice_providers.dart';
 import 'package:fluento/features/practice/presentation/srs_review_screen.dart';
 import 'package:fluento/features/practice/presentation/words_collection_screen.dart';
@@ -19,11 +20,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class PracticeHubScreen extends ConsumerWidget {
   const PracticeHubScreen({super.key});
 
+  static String _smartReviewSubtitleFor(String langCode) {
+    switch (SupportedLanguage.normalizeCode(langCode)) {
+      case 'hi':
+        return 'स्मार्ट रिव्यू से अपने अंग्रेज़ी शब्द मज़बूत करें।';
+      case 'ar':
+        return 'عزز مفرداتك الإنجليزية بالمراجعة الذكية المتباعدة.';
+      case 'ps':
+        return 'د هوښیارې بیاکتنې له لارې خپل لغتونه پیاوړي کړئ.';
+      case 'bn':
+        return 'স্মার্ট রিভিউয়ের মাধ্যমে আপনার ইংরেজি শব্দভান্ডার মজবুত করুন।';
+      case 'ur':
+      default:
+        return 'سمارٹ ریویو کے ذریعے اپنے الفاظ مضبوط بنائیں۔';
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.fluentoPalette;
     final textTheme = Theme.of(context).textTheme;
     final uiLang = ref.watch(effectiveUiLanguageProvider);
+    final nativeLang = ref.watch(effectiveNativeLanguageProvider);
     final isUrduUi = uiLang == 'ur';
 
     final dueCards =
@@ -96,10 +114,10 @@ class PracticeHubScreen extends ConsumerWidget {
                             ),
                           ),
                           BidiText(
-                            'سمارٹ ریویو کے ذریعے اپنے الفاظ مضبوط بنائیں۔',
-                            languageCode: 'ur',
+                            _smartReviewSubtitleFor(nativeLang),
+                            languageCode: nativeLang,
                             style: AppTypography.forLanguage(
-                              'ur',
+                              nativeLang,
                               fontSize: 13,
                               color: palette.muted,
                             ),
@@ -117,6 +135,15 @@ class PracticeHubScreen extends ConsumerWidget {
                       : 'START REVIEW (${dueCards.length} DUE)',
                   icon: Icons.psychology_rounded,
                   onPressed: () => openDrill(PracticeDrillModes.smart),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                ChunkyButton(
+                  key: const Key('practice_create_online_lesson_button'),
+                  label: 'CREATE ONLINE TOPIC LESSON',
+                  variant: ChunkyButtonVariant.secondary,
+                  icon: Icons.cloud_download_rounded,
+                  onPressed: () =>
+                      unawaited(showOnlineLessonCreatorSheet(context)),
                 ),
               ],
             ),
@@ -288,7 +315,8 @@ class PracticeHubScreen extends ConsumerWidget {
                   color: palette.warningDark,
                   tint: palette.warningTint,
                   title: isUrduUi ? 'آف لائن مترجم' : 'Offline Translator',
-                  subtitle: 'Urdu ↔ English',
+                  subtitle:
+                      '${SupportedLanguage.fromCode(nativeLang == 'en' ? 'ur' : nativeLang).englishName} ↔ English',
                   onTap: () => _showOfflineTranslatorSheet(context, ref),
                 ),
               ),

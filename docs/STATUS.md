@@ -1,6 +1,6 @@
 # Fluento Build Status
 
-> Last updated: Phase 8 Complete (v1.0.0)
+> Last updated: Release v1.1.0 (10 Units, 5-Language & Hybrid API + Neural TTS Upgrade)
 > Repository: https://github.com/taezeem14/fluento-english-app
 
 ## Phase Progress

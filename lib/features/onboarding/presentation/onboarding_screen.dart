@@ -254,34 +254,75 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
             Expanded(
-              child: AnimatedSwitcher(
-                duration: AppMotion.duration(context, AppMotion.normal),
-                child: KeyedSubtree(
-                  key: ValueKey<int>(_step),
-                  child: _buildCurrentStep(context),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.duration(context, AppMotion.normal),
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(_step),
+                      child: _buildCurrentStep(context),
+                    ),
+                  ),
                 ),
               ),
             ),
             if (_step < _totalSteps - 1)
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  AppSpacing.md,
-                  AppSpacing.xs,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                ),
-                child: ChunkyButton(
-                  key: const Key('onboarding_continue_button'),
-                  label: _useNativeUiLanguage && _nativeLanguage.code == 'ur'
-                      ? 'آگے بڑھیں'
-                      : 'CONTINUE',
-                  onPressed: _goNext,
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                    ),
+                    child: ChunkyButton(
+                      key: const Key('onboarding_continue_button'),
+                      label: _continueLabelFor(_selectedUiLangCode),
+                      onPressed: _goNext,
+                    ),
+                  ),
                 ),
               ),
           ],
         ),
       ),
     );
+  }
+
+  static String _continueLabelFor(String langCode) {
+    switch (SupportedLanguage.normalizeCode(langCode)) {
+      case 'ur':
+        return 'آگے بڑھیں';
+      case 'hi':
+        return 'आगे बढ़ें';
+      case 'ar':
+        return 'متابعة';
+      case 'ps':
+        return 'مخکې لاړ شئ';
+      case 'bn':
+        return 'এগিয়ে যান';
+      default:
+        return 'CONTINUE';
+    }
+  }
+
+  static String _nativePromptFor(String langCode) {
+    switch (SupportedLanguage.normalizeCode(langCode)) {
+      case 'hi':
+        return 'अपनी मातृभाषा चुनें';
+      case 'ar':
+        return 'اختر لغتك الأم';
+      case 'ps':
+        return 'خپله مورنۍ ژبه غوره کړئ';
+      case 'bn':
+        return 'আপনার মাতৃভাষা নির্বাচন করুন';
+      case 'ur':
+      default:
+        return 'اپنی مادری زبان منتخب کریں';
+    }
   }
 
   Widget _buildCurrentStep(BuildContext context) {
@@ -327,10 +368,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     const SizedBox(height: 2),
                     BidiText(
-                      'اپنی مادری زبان منتخب کریں',
-                      languageCode: 'ur',
+                      _nativePromptFor(_nativeLanguage.code),
+                      languageCode: _nativeLanguage.code,
                       style: AppTypography.forLanguage(
-                        'ur',
+                        _nativeLanguage.code,
                         fontSize: 15,
                         color: palette.muted,
                       ),

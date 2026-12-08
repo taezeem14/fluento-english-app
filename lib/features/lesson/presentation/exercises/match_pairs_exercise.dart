@@ -200,7 +200,12 @@ class _MatchPairsExerciseState extends State<MatchPairsExercise> {
 
   Widget _buildRightTile(Map<String, Object?> pair, int fallbackIdx) {
     final pairId = (pair['id'] ?? 'r_$fallbackIdx').toString();
-    final text = (pair['right'] ?? '').toString();
+    final text = LessonExerciseItem.resolveNestedText(
+      pair,
+      'right',
+      widget.nativeLanguageCode,
+      mapKey: 'right_translations',
+    );
     final emoji = (pair['emoji'] ?? '').toString();
     return _PairTile(
       key: Key('match_right_$pairId'),

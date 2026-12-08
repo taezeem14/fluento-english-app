@@ -26,12 +26,17 @@ class TranslateToNativeExercise extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.fluentoPalette;
     final sourceText = item.readString('source_text');
-    final targetLang = item.readString(
-      'target_lang',
-      fallback: nativeLanguageCode,
+    final targetLang = nativeLanguageCode;
+    final tokens = item.resolveLocalizedList(
+      'word_bank_tokens',
+      nativeLanguageCode,
+      mapKey: 'word_bank_tokens_by_lang',
     );
-    final tokens = item.readStringList('word_bank_tokens');
-    final accepted = item.readStringList('accepted_answers');
+    final accepted = item.resolveLocalizedList(
+      'accepted_answers',
+      nativeLanguageCode,
+      mapKey: 'accepted_answers_by_lang',
+    );
     final allowTyping = item.readBool('allow_typing', fallback: true);
 
     return Column(

@@ -25,14 +25,18 @@
   "cefr_range": "A1-B2",
   "generated_mode": "offline-seed",
   "license": "CC-BY-SA-4.0 / MIT (see ATTRIBUTIONS.md)",
-  "content_hash": "84e32e755a949aa184ac058cef119521408b454b84603b210dce72c672285f70",
+  "content_hash": "06572571bc056aad287082398c328a0d533b8510b2d7d024455a326ef93dac74",
   "lesson_files": [
     "lessons/unit_1.json",
     "lessons/unit_2.json",
     "lessons/unit_3.json",
     "lessons/unit_4.json",
     "lessons/unit_5.json",
-    "lessons/unit_6.json"
+    "lessons/unit_6.json",
+    "lessons/unit_7.json",
+    "lessons/unit_8.json",
+    "lessons/unit_9.json",
+    "lessons/unit_10.json"
   ],
   "files": {
     "units": "units.json",
@@ -41,12 +45,12 @@
     "roleplays": "roleplays.json"
   },
   "stats": {
-    "units": 6,
-    "skills": 30,
-    "lessons": 180,
-    "exercises": 1260,
-    "vocab_items": 1200,
-    "sentences": 2500,
+    "units": 10,
+    "skills": 50,
+    "lessons": 300,
+    "exercises": 2100,
+    "vocab_items": 1400,
+    "sentences": 2800,
     "roleplays": 6
   }
 }

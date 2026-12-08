@@ -175,9 +175,155 @@ def _tokenize_english(sentence: str) -> list[str]:
 
 
 def _tokenize_urdu(sentence: str) -> list[str]:
-    """Split an Urdu Nastaliq sentence into clean RTL word-bank tokens."""
-    cleaned = sentence.replace("۔", "").replace("؟", "").replace("،", "").strip()
+    """Split a native RTL/non-Latin sentence into clean word-bank tokens."""
+    cleaned = (
+        sentence.replace("۔", "")
+        .replace("؟", "")
+        .replace("،", "")
+        .replace("।", "")
+        .replace("?", "")
+        .replace(",", "")
+        .replace("؛", "")
+        .strip()
+    )
     return [tok for tok in cleaned.split() if tok]
+
+
+_PROMPT_TRANSLATIONS: dict[str, dict[str, str]] = {
+    "multiple_choice": {
+        "en": "Choose the English word matching the meaning",
+        "ur": "درست انگریزی لفظ منتخب کریں",
+        "hi": "सही अंग्रेज़ी शब्द चुनें",
+        "ar": "اختر الكلمة الإنجليزية المناسبة",
+        "ps": "سمه انګلیسي کلمه وټاکئ",
+        "bn": "সঠিক ইংরেজি শব্দটি বেছে নিন",
+    },
+    "word_bank": {
+        "en": "Build this sentence in English",
+        "ur": "الفاظ کو ترتیب دے کر انگریزی جملہ بنائیں",
+        "hi": "शब्दों को क्रम में लगाकर अंग्रेज़ी वाक्य बनाएँ",
+        "ar": "رتّب الكلمات لتكوين هذه الجملة بالإنجليزية",
+        "ps": "کلمې په ترتیب سره وتړئ او انګلیسي جمله جوړه کړئ",
+        "bn": "শব্দগুলো সাজিয়ে ইংরেজি বাক্য তৈরি করুন",
+    },
+    "translate_to_en": {
+        "en": "Translate this sentence into English",
+        "ur": "اس جملے کا انگریزی میں ترجمہ کریں",
+        "hi": "इस वाक्य का अंग्रेज़ी में अनुवाद करें",
+        "ar": "ترجم هذه الجملة إلى الإنجليزية",
+        "ps": "دا جمله په انګلیسي وژباړئ",
+        "bn": "এই বাক্যটি ইংরেজিতে অনুবাদ করুন",
+    },
+    "translate_to_native": {
+        "en": "Translate this English sentence into your language",
+        "ur": "اس انگریزی جملے کا اردو میں ترجمہ کریں",
+        "hi": "इस अंग्रेज़ी वाक्य का हिन्दी में अनुवाद करें",
+        "ar": "ترجم هذه الجملة الإنجليزية إلى العربية",
+        "ps": "دا انګلیسي جمله په پښتو وژباړئ",
+        "bn": "এই ইংরেজি বাক্যটি বাংলায় অনুবাদ করুন",
+    },
+    "listening": {
+        "en": "Listen carefully and arrange what you hear",
+        "ur": "غور سے سنیں اور جو سنا وہ لکھیں یا الفاظ ترتیب دیں",
+        "hi": "ध्यान से सुनें और जो सुना उसे लिखें या क्रम में लगाएँ",
+        "ar": "استمع جيداً واكتب أو رتّب ما تسمعه",
+        "ps": "په غور واورئ او هغه څه ولیکئ یا ترتیب کړئ",
+        "bn": "মন দিয়ে শুনুন এবং যা শুনছেন তা লিখুন বা সাজান",
+    },
+    "speaking": {
+        "en": "Speak this sentence aloud clearly",
+        "ur": "یہ جملہ بلند اور واضح آواز میں بولیں",
+        "hi": "इस वाक्य को साफ़ और ज़ोर से बोलें",
+        "ar": "انطق هذه الجملة بصوت واضح",
+        "ps": "دا جمله په لوړ او روښانه غږ ووایاست",
+        "bn": "এই বাক্যটি স্পষ্টভাবে জোরে বলুন",
+    },
+    "match_pairs": {
+        "en": "Match each English word with its meaning",
+        "ur": "ہر انگریزی لفظ کو اس کے درست معنی سے ملائیں",
+        "hi": "हर अंग्रेज़ी शब्द को उसके सही अर्थ से मिलाएँ",
+        "ar": "طابق كل كلمة إنجليزية مع معناها الصحيح",
+        "ps": "هره انګلیسي کلمه له خپل سم معنی سره وتړئ",
+        "bn": "প্রতিটি ইংরেজি শব্দের সাথে তার সঠিক অর্থ মেলান",
+    },
+    "fill_blank": {
+        "en": "Fill in the missing word to complete the sentence",
+        "ur": "جملہ مکمل کرنے کے لیے خالی جگہ پُر کریں",
+        "hi": "वाक्य पूरा करने के लिए खाली स्थान भरें",
+        "ar": "أكمل الفراغ بالكلمة الصحيحة لإتمام الجملة",
+        "ps": "د جملې د بشپړولو لپاره تش ځای ډک کړئ",
+        "bn": "বাক্যটি সম্পূর্ণ করতে শূন্যস্থান পূরণ করুন",
+    },
+    "tap_hear": {
+        "en": "Tap the word you hear",
+        "ur": "جو لفظ آپ سنیں اس پر ٹیپ کریں",
+        "hi": "जो शब्द आप सुनें उस पर टैप करें",
+        "ar": "اضغط على الكلمة التي تسمعها",
+        "ps": "په هغه کلمه کلیک وکړئ چې تاسو یې اورئ",
+        "bn": "আপনি যে শব্দটি শুনছেন সেটিতে ট্যাপ করুন",
+    },
+    "flashcard": {
+        "en": "Flip the card, listen, and rate your recall",
+        "ur": "کارڈ پلٹیں، تلفظ سنیں اور اپنی یادداشت کی جانچ کریں",
+        "hi": "कार्ड पलटें, उच्चारण सुनें और अपनी याददाश्त जाँचें",
+        "ar": "اقلب البطاقة واستمع للنطق وقيّم تذكّرك",
+        "ps": "کارت واړوئ، تلفظ واورئ او خپله حافظه وازمایئ",
+        "bn": "কার্ড উল্টান, উচ্চারণ শুনুন এবং নিজের মনে রাখা যাচাই করুন",
+    },
+    "dialogue": {
+        "en": "Choose the most natural reply to continue the conversation",
+        "ur": "گفتگو آگے بڑھانے کے لیے سب سے مناسب جواب منتخب کریں",
+        "hi": "बातचीत आगे बढ़ाने के लिए सबसे उपयुक्त उत्तर चुनें",
+        "ar": "اختر الرد الأنسب لمواصلة المحادثة",
+        "ps": "د خبرو د دوام لپاره تر ټولو غوره ځواب غوره کړئ",
+        "bn": "কথোপকথন এগিয়ে নিতে সবচেয়ে স্বাভাবিক উত্তরটি বেছে নিন",
+    },
+    "sentence_correction": {
+        "en": "Spot the grammar mistake and pick the corrected sentence",
+        "ur": "گرامر کی غلطی پہچانیں اور درست جملہ منتخب کریں",
+        "hi": "व्याकरण की गलती पहचानें और सही वाक्य चुनें",
+        "ar": "اكتشف الخطأ النحوي واختر الجملة الصحيحة",
+        "ps": "د ګرامر تېروتنه ومومئ او سمه جمله غوره کړئ",
+        "bn": "ব্যাকরণের ভুলটি চিহ্নিত করুন এবং সঠিক বাক্যটি বেছে নিন",
+    },
+}
+
+
+def _vocab_tr_map(vocab_item: dict[str, Any]) -> dict[str, str]:
+    ur = vocab_item["translations"]["ur"]
+    return {
+        lang: vocab_item["translations"].get(lang) or ur
+        for lang in SUPPORTED_SOURCE_LANGUAGES
+    }
+
+
+def _sent_tr_map(
+    en_text: str,
+    ur_text: str,
+    sent_cache: dict[str, dict[str, str]],
+    existing: dict[str, str] | None = None,
+) -> dict[str, str]:
+    out: dict[str, str] = {"ur": ur_text}
+    cached = sent_cache.get(en_text, {})
+    for lang in SUPPORTED_SOURCE_LANGUAGES:
+        if lang == "ur":
+            continue
+        val = (existing or {}).get(lang) or cached.get(lang) or ur_text
+        out[lang] = val
+    return out
+
+
+def _ml_hint_or_explanation(
+    en_text: str,
+    ur_text: str,
+    extra_by_lang: dict[str, str] | None = None,
+) -> dict[str, str]:
+    out = {"en": en_text, "ur": ur_text}
+    for lang in SUPPORTED_SOURCE_LANGUAGES:
+        if lang == "ur":
+            continue
+        out[lang] = (extra_by_lang or {}).get(lang) or en_text
+    return out
 
 
 def _pick_distractor_vocab(
@@ -222,8 +368,9 @@ def _make_exercise(
     unit_vocab: list[dict[str, Any]],
     skill_sentences: list[dict[str, Any]],
     extra_distractors: dict[str, list[str]],
+    sent_cache: dict[str, dict[str, str]],
 ) -> dict[str, Any]:
-    """Construct one schema-compliant exercise for any of the 12 exact types."""
+    """Construct one schema-compliant multilingual exercise for all 12 types."""
     unit_id = unit["id"]
     difficulty = cefr_to_difficulty(unit["cefr"])
     seed = (unit["order_index"] * 1000) + (skill["order_index"] * 100) + (lesson_idx * 17) + ex_idx
@@ -231,6 +378,9 @@ def _make_exercise(
     sentence = skill_sentences[seed % len(skill_sentences)]
     en_text = sentence["english"]
     ur_text = sentence["translations"]["ur"]
+    sent_tr = _sent_tr_map(en_text, ur_text, sent_cache, sentence.get("translations"))
+    vocab_tr = _vocab_tr_map(vocab_item)
+    ex_native = _sent_tr_map(vocab_item["example_en"], vocab_item["example_ur"], sent_cache)
     tags = list(dict.fromkeys([*skill["tags"], recipe_key.split("_")[0]]))
 
     if recipe_key in ("multiple_choice_image", "multiple_choice_text"):
@@ -257,27 +407,33 @@ def _make_exercise(
         return {
             "id": ex_id,
             "type": "multiple_choice",
-            "prompt": {
-                "en": f"Choose the English word for '{vocab_item['translations']['ur']}'",
-                "ur": f"'{vocab_item['translations']['ur']}' کے لیے درست انگریزی لفظ منتخب کریں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["multiple_choice"]),
             "payload": {
                 "mode": mode,
-                "question": vocab_item["translations"]["ur"],
+                "question": vocab_tr["ur"],
+                "question_translations": vocab_tr,
                 "question_emoji": vocab_item["emoji"],
                 "options": options,
                 "correct_option_id": "opt_correct",
             },
             "hints": [
-                {
-                    "en": f"Part of speech: {vocab_item['pos']} ({vocab_item['phonetic']})",
-                    "ur": f"تلفظ کا اشارہ: {vocab_item['phonetic']} ({vocab_item['emoji']})",
-                }
+                _ml_hint_or_explanation(
+                    f"Part of speech: {vocab_item['pos']} ({vocab_item['phonetic']})",
+                    f"تلفظ کا اشارہ: {vocab_item['phonetic']} ({vocab_item['emoji']})",
+                    {
+                        lc: f"{vocab_item['pos']} • {vocab_item['phonetic']} ({vocab_item['emoji']})"
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"'{vocab_item['word']}' ({vocab_item['phonetic']}) means '{vocab_item['translations']['ur']}'. Example: {vocab_item['example_en']}",
-                "ur": f"'{vocab_item['word']}' کا مطلب '{vocab_item['translations']['ur']}' ہے۔ مثال: {vocab_item['example_ur']}",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"'{vocab_item['word']}' ({vocab_item['phonetic']}) means '{vocab_tr['ur']}'.",
+                f"'{vocab_item['word']}' کا مطلب '{vocab_tr['ur']}' ہے۔ مثال: {vocab_item['example_ur']}",
+                {
+                    lc: f"'{vocab_item['word']}' ({vocab_item['phonetic']}) → {vocab_tr[lc]}"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
@@ -296,12 +452,10 @@ def _make_exercise(
         return {
             "id": ex_id,
             "type": "word_bank",
-            "prompt": {
-                "en": "Build this sentence in English",
-                "ur": "الفاظ کو ترتیب دے کر انگریزی جملہ بنائیں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["word_bank"]),
             "payload": {
                 "source_text": ur_text,
+                "source_translations": sent_tr,
                 "source_lang": "ur",
                 "target_lang": "en",
                 "correct_tokens": correct_tokens,
@@ -309,15 +463,23 @@ def _make_exercise(
                 "accepted_answers": [en_text, " ".join(correct_tokens)],
             },
             "hints": [
-                {
-                    "en": f"Start with '{correct_tokens[0]}' and follow Subject + Verb + Object order.",
-                    "ur": f"جملہ '{correct_tokens[0]}' سے شروع کریں (فاعل + فعل + مفعول)۔",
-                }
+                _ml_hint_or_explanation(
+                    f"Start with '{correct_tokens[0]}' and follow Subject + Verb + Object order.",
+                    f"جملہ '{correct_tokens[0]}' سے شروع کریں (فاعل + فعل + مفعول)۔",
+                    {
+                        lc: f"Start with '{correct_tokens[0]}' ({len(correct_tokens)} words)."
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"Correct sentence: {en_text}",
-                "ur": f"درست جملہ: {en_text} — {ur_text}",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"Correct sentence: {en_text}",
+                f"درست جملہ: {en_text} — {ur_text}",
+                {
+                    lc: f"{en_text} — {sent_tr[lc]}"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
@@ -333,63 +495,83 @@ def _make_exercise(
         return {
             "id": ex_id,
             "type": "translate_to_en",
-            "prompt": {
-                "en": "Translate this Urdu sentence into English",
-                "ur": "اس اردو جملے کا انگریزی میں ترجمہ کریں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["translate_to_en"]),
             "payload": {
                 "source_text": ur_text,
+                "source_translations": sent_tr,
                 "source_lang": "ur",
                 "accepted_answers": [en_text, " ".join(correct_tokens)],
                 "word_bank_tokens": bank,
                 "allow_typing": True,
             },
             "hints": [
-                {
-                    "en": f"First two words: {' '.join(correct_tokens[:2])}",
-                    "ur": f"پہلے دو الفاظ: {' '.join(correct_tokens[:2])}",
-                }
+                _ml_hint_or_explanation(
+                    f"First two words: {' '.join(correct_tokens[:2])}",
+                    f"پہلے دو الفاظ: {' '.join(correct_tokens[:2])}",
+                    {
+                        lc: f"Start: {' '.join(correct_tokens[:2])}"
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"'{ur_text}' translates naturally to '{en_text}'.",
-                "ur": f"درست انگریزی ترجمہ: {en_text}",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"Correct translation: '{en_text}'.",
+                f"درست انگریزی ترجمہ: {en_text}",
+                {
+                    lc: f"{sent_tr[lc]} → {en_text}"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
 
     if recipe_key == "translate_to_native":
-        ur_tokens = _tokenize_urdu(ur_text)
-        ur_distractors = [
-            d["translations"]["ur"]
-            for d in _pick_distractor_vocab(vocab_item, unit_vocab, count=2, offset=seed + 11)
-            if d["translations"]["ur"] not in ur_tokens
-        ]
-        bank = _deterministic_rotate(ur_tokens + ur_distractors, seed)
+        tokens_by_lang: dict[str, list[str]] = {}
+        accepted_by_lang: dict[str, list[str]] = {}
+        for lc in SUPPORTED_SOURCE_LANGUAGES:
+            native_sent = sent_tr[lc]
+            native_tokens = _tokenize_urdu(native_sent)
+            distractor_pool = [
+                d["translations"].get(lc) or d["translations"]["ur"]
+                for d in _pick_distractor_vocab(vocab_item, unit_vocab, count=2, offset=seed + 11)
+            ]
+            native_distractors = [w for w in distractor_pool if w and w not in native_tokens]
+            tokens_by_lang[lc] = _deterministic_rotate(native_tokens + native_distractors, seed)
+            accepted_by_lang[lc] = [native_sent, " ".join(native_tokens)]
         return {
             "id": ex_id,
             "type": "translate_to_native",
-            "prompt": {
-                "en": "Translate this English sentence into Urdu",
-                "ur": "اس انگریزی جملے کا اردو میں ترجمہ کریں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["translate_to_native"]),
             "payload": {
                 "source_text": en_text,
                 "target_lang": "ur",
-                "accepted_answers": [ur_text, " ".join(ur_tokens)],
-                "word_bank_tokens": bank,
+                "accepted_answers": accepted_by_lang["ur"],
+                "accepted_answers_by_lang": accepted_by_lang,
+                "word_bank_tokens": tokens_by_lang["ur"],
+                "word_bank_tokens_by_lang": tokens_by_lang,
                 "is_rtl": True,
             },
             "hints": [
-                {
-                    "en": "Remember Urdu places the verb at the end of the sentence.",
-                    "ur": "یاد رکھیں اردو میں فعل جملے کے آخر میں آتا ہے۔",
-                }
+                _ml_hint_or_explanation(
+                    "Build the sentence in natural word order for your language.",
+                    "یاد رکھیں اردو میں فعل جملے کے آخر میں آتا ہے۔",
+                    {
+                        "hi": "हिन्दी वाक्य में क्रिया सामान्यतः वाक्य के अंत में आती है।",
+                        "ar": "تذكّر ترتيب الفعل والفاعل الطبيعي في العربية.",
+                        "ps": "په پښتو کې فعل عموماً د جملې په پای کې راځي.",
+                        "bn": "বাংলা বাক্যে ক্রিয়া সাধারণত বাক্যের শেষে বসে।",
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"Urdu meaning: {ur_text}",
-                "ur": f"درست اردو ترجمہ: {ur_text}",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"Translation: {ur_text}",
+                f"درست اردو ترجمہ: {ur_text}",
+                {
+                    lc: sent_tr[lc]
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
@@ -405,10 +587,7 @@ def _make_exercise(
         return {
             "id": ex_id,
             "type": "listening",
-            "prompt": {
-                "en": "Listen carefully and type or arrange what you hear",
-                "ur": "غور سے سنیں اور جو سنا وہ لکھیں یا الفاظ ترتیب دیں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["listening"]),
             "payload": {
                 "audio_text": en_text,
                 "normal_rate": 1.0,
@@ -416,17 +595,26 @@ def _make_exercise(
                 "accepted_answers": [en_text, " ".join(correct_tokens)],
                 "word_bank_tokens": bank,
                 "translation_ur": ur_text,
+                "translations": sent_tr,
             },
             "hints": [
-                {
-                    "en": "Tap the slow tortoise button (0.65x) to hear every word clearly.",
-                    "ur": "ہر لفظ صاف سننے کے لیے آہستہ آواز (0.65x) بٹن دبائیں۔",
-                }
+                _ml_hint_or_explanation(
+                    "Tap the slow tortoise button (0.65x) to hear every word clearly.",
+                    "ہر لفظ صاف سننے کے لیے آہستہ آواز (0.65x) بٹن دبائیں۔",
+                    {
+                        lc: f"0.65x • {sent_tr[lc]}"
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"Audio transcript: {en_text} ({ur_text})",
-                "ur": f"سنایا گیا جملہ: {en_text} — {ur_text}",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"Audio transcript: {en_text}",
+                f"سنایا گیا جملہ: {en_text} — {ur_text}",
+                {
+                    lc: f"{en_text} — {sent_tr[lc]}"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
@@ -436,28 +624,34 @@ def _make_exercise(
         return {
             "id": ex_id,
             "type": "speaking",
-            "prompt": {
-                "en": "Speak this sentence aloud clearly",
-                "ur": "یہ جملہ بلند اور واضح آواز میں بولیں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["speaking"]),
             "payload": {
                 "target_text": en_text,
                 "phonetic": vocab_item["phonetic"],
                 "translation_ur": ur_text,
+                "translations": sent_tr,
                 "min_similarity": 0.72,
                 "keywords": tokens[:4],
                 "allow_skip_without_heart_loss": True,
             },
             "hints": [
-                {
-                    "en": "Speak at a steady pace; you can skip safely if you are in a quiet place.",
-                    "ur": "اطمینان سے بولیں؛ اگر مائیک دستیاب نہ ہو تو دل کھوئے بغیر آگے بڑھ سکتے ہیں۔",
-                }
+                _ml_hint_or_explanation(
+                    "Speak at a steady pace; you can skip safely if you are in a quiet place.",
+                    "اطمینان سے بولیں؛ اگر مائیک دستیاب نہ ہو تو دل کھوئے بغیر آگے بڑھ سکتے ہیں۔",
+                    {
+                        lc: f"{vocab_item['phonetic']} • {sent_tr[lc]}"
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"Great practice! '{en_text}' means '{ur_text}'.",
-                "ur": f"بہترین مشق! '{en_text}' کا مطلب '{ur_text}' ہے۔",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"Great practice! '{en_text}'.",
+                f"بہترین مشق! '{en_text}' کا مطلب '{ur_text}' ہے۔",
+                {
+                    lc: f"'{en_text}' → '{sent_tr[lc]}'"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
@@ -469,6 +663,7 @@ def _make_exercise(
                 "id": f"p_{i + 1}",
                 "left": item["word"],
                 "right": item["translations"]["ur"],
+                "right_translations": _vocab_tr_map(item),
                 "emoji": item["emoji"],
             }
             for i, item in enumerate(chosen)
@@ -476,21 +671,28 @@ def _make_exercise(
         return {
             "id": ex_id,
             "type": "match_pairs",
-            "prompt": {
-                "en": "Match each English word with its Urdu meaning",
-                "ur": "ہر انگریزی لفظ کو اس کے درست اردو معنی سے ملائیں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["match_pairs"]),
             "payload": {"pairs": pairs},
             "hints": [
-                {
-                    "en": "Use the emoji clues to connect pairs quickly.",
-                    "ur": "تیزی سے جوڑے ملانے کے لیے ایموجی اشاروں سے مدد لیں۔",
-                }
+                _ml_hint_or_explanation(
+                    "Use the emoji clues to connect pairs quickly.",
+                    "تیزی سے جوڑے ملانے کے لیے ایموجی اشاروں سے مدد لیں۔",
+                    {
+                        lc: "Match each English word using the emoji clues."
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": ", ".join(f"{p['left']} = {p['right']}" for p in pairs),
-                "ur": " | ".join(f"{p['left']}: {p['right']}" for p in pairs),
-            },
+            "explanation": _ml_hint_or_explanation(
+                ", ".join(f"{p['left']} = {p['right']}" for p in pairs),
+                " | ".join(f"{p['left']}: {p['right']}" for p in pairs),
+                {
+                    lc: " | ".join(
+                        f"{p['left']}: {p['right_translations'][lc]}" for p in pairs
+                    )
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
@@ -515,28 +717,34 @@ def _make_exercise(
         return {
             "id": ex_id,
             "type": "fill_blank",
-            "prompt": {
-                "en": "Fill in the missing word to complete the sentence",
-                "ur": "جملہ مکمل کرنے کے لیے خالی جگہ پُر کریں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["fill_blank"]),
             "payload": {
                 "sentence_template": sentence_template,
                 "blank_answer": blank_word,
                 "options": options,
                 "accepted_answers": [blank_word, blank_word.lower()],
                 "translation_ur": ur_text,
+                "translations": sent_tr,
                 "allow_typing": True,
             },
             "hints": [
-                {
-                    "en": f"Starts with the letter '{blank_word[0]}' ({len(blank_word)} letters).",
-                    "ur": f"مطلوبہ لفظ '{blank_word[0]}' سے شروع ہوتا ہے اور اس میں {len(blank_word)} حروف ہیں۔",
-                }
+                _ml_hint_or_explanation(
+                    f"Starts with the letter '{blank_word[0]}' ({len(blank_word)} letters).",
+                    f"مطلوبہ لفظ '{blank_word[0]}' سے شروع ہوتا ہے اور اس میں {len(blank_word)} حروف ہیں۔",
+                    {
+                        lc: f"'{blank_word[0]}...' ({len(blank_word)})"
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"Complete sentence: {en_text}",
-                "ur": f"مکمل جملہ: {en_text} — {ur_text}",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"Complete sentence: {en_text}",
+                f"مکمل جملہ: {en_text} — {ur_text}",
+                {
+                    lc: f"{en_text} — {sent_tr[lc]}"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
@@ -551,10 +759,7 @@ def _make_exercise(
         return {
             "id": ex_id,
             "type": "tap_hear",
-            "prompt": {
-                "en": "Tap the word you hear",
-                "ur": "جو لفظ آپ سنیں اس پر ٹیپ کریں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["tap_hear"]),
             "payload": {
                 "audio_text": vocab_item["word"],
                 "slow_rate": 0.65,
@@ -563,15 +768,23 @@ def _make_exercise(
                 "phonetic": vocab_item["phonetic"],
             },
             "hints": [
-                {
-                    "en": f"Meaning in Urdu: {vocab_item['translations']['ur']}",
-                    "ur": f"اردو معنی: {vocab_item['translations']['ur']}",
-                }
+                _ml_hint_or_explanation(
+                    f"Meaning: {vocab_tr['ur']}",
+                    f"اردو معنی: {vocab_tr['ur']}",
+                    {
+                        lc: f"{vocab_tr[lc]} ({vocab_item['phonetic']})"
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"You heard '{vocab_item['word']}' ({vocab_item['phonetic']}) — {vocab_item['translations']['ur']}.",
-                "ur": f"درست لفظ '{vocab_item['word']}' ({vocab_item['phonetic']}) ہے، جس کا مطلب '{vocab_item['translations']['ur']}' ہے۔",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"You heard '{vocab_item['word']}' ({vocab_item['phonetic']}).",
+                f"درست لفظ '{vocab_item['word']}' ({vocab_item['phonetic']}) ہے، جس کا مطلب '{vocab_tr['ur']}' ہے۔",
+                {
+                    lc: f"'{vocab_item['word']}' ({vocab_item['phonetic']}) → {vocab_tr[lc]}"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
@@ -580,30 +793,37 @@ def _make_exercise(
         return {
             "id": ex_id,
             "type": "flashcard",
-            "prompt": {
-                "en": "Flip the card, listen, and rate how well you know this word",
-                "ur": "کارڈ پلٹیں، تلفظ سنیں اور اپنی یادداشت کی جانچ کریں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["flashcard"]),
             "payload": {
                 "vocab_id": vocab_item["id"],
                 "word": vocab_item["word"],
                 "pos": vocab_item["pos"],
                 "phonetic": vocab_item["phonetic"],
-                "translation_ur": vocab_item["translations"]["ur"],
+                "translation_ur": vocab_tr["ur"],
+                "translations": vocab_tr,
                 "emoji": vocab_item["emoji"],
                 "example_en": vocab_item["example_en"],
                 "example_ur": vocab_item["example_ur"],
+                "example_translations": ex_native,
             },
             "hints": [
-                {
-                    "en": "Tap the card to reveal the Urdu translation and example sentence.",
-                    "ur": "اردو معنی اور مثالی جملہ دیکھنے کے لیے کارڈ پر ٹیپ کریں۔",
-                }
+                _ml_hint_or_explanation(
+                    "Tap the card to reveal the translation and example sentence.",
+                    "معنی اور مثالی جملہ دیکھنے کے لیے کارڈ پر ٹیپ کریں۔",
+                    {
+                        lc: f"{vocab_item['pos']} • {vocab_item['phonetic']}"
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"Added '{vocab_item['word']}' to your spaced repetition deck.",
-                "ur": f"لفظ '{vocab_item['word']}' آپ کے دہرانے کے کارڈز میں شامل ہو گیا۔",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"Added '{vocab_item['word']}' to your spaced repetition deck.",
+                f"لفظ '{vocab_item['word']}' آپ کے دہرانے کے کارڈز میں شامل ہو گیا۔",
+                {
+                    lc: f"+ '{vocab_item['word']}' → {vocab_tr[lc]}"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
@@ -611,38 +831,60 @@ def _make_exercise(
     if recipe_key == "dialogue":
         dialogues = DIALOGUE_BANK[unit_id]
         dlg = dialogues[seed % len(dialogues)]
-        rotated_options = _deterministic_rotate(list(dlg["options"]), seed)
-        correct_opt = next(o for o in dlg["options"] if o["id"] == dlg["correct_option_id"])
+        ctx_tr = _sent_tr_map(dlg["context_en"], dlg["context_ur"], sent_cache)
+        localized_turns = [
+            {
+                **t,
+                "translations": _sent_tr_map(t["text_en"], t["text_ur"], sent_cache),
+            }
+            for t in dlg["turns"]
+        ]
+        localized_options = [
+            {
+                **o,
+                "translations": _sent_tr_map(o["text_en"], o["text_ur"], sent_cache),
+            }
+            for o in dlg["options"]
+        ]
+        rotated_options = _deterministic_rotate(localized_options, seed)
+        correct_opt = next(o for o in localized_options if o["id"] == dlg["correct_option_id"])
         return {
             "id": ex_id,
             "type": "dialogue",
-            "prompt": {
-                "en": "Choose the most natural reply to continue the conversation",
-                "ur": "گفتگو آگے بڑھانے کے لیے سب سے مناسب جواب منتخب کریں",
-            },
+            "prompt": dict(_PROMPT_TRANSLATIONS["dialogue"]),
             "payload": {
                 "context_en": dlg["context_en"],
                 "context_ur": dlg["context_ur"],
-                "turns": dlg["turns"],
+                "context_translations": ctx_tr,
+                "turns": localized_turns,
                 "options": rotated_options,
                 "correct_option_id": dlg["correct_option_id"],
             },
             "hints": [
-                {
-                    "en": f"Context: {dlg['context_en']}",
-                    "ur": f"صورتحال: {dlg['context_ur']}",
-                }
+                _ml_hint_or_explanation(
+                    f"Context: {dlg['context_en']}",
+                    f"صورتحال: {dlg['context_ur']}",
+                    {
+                        lc: ctx_tr[lc]
+                        for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                    },
+                )
             ],
-            "explanation": {
-                "en": f"Best reply: '{correct_opt['text_en']}'",
-                "ur": f"بہترین جواب: '{correct_opt['text_en']}' — {correct_opt['text_ur']}",
-            },
+            "explanation": _ml_hint_or_explanation(
+                f"Best reply: '{correct_opt['text_en']}'",
+                f"بہترین جواب: '{correct_opt['text_en']}' — {correct_opt['text_ur']}",
+                {
+                    lc: f"'{correct_opt['text_en']}' — {correct_opt['translations'][lc]}"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            ),
             "difficulty": difficulty,
             "tags": tags,
         }
 
     corrections = CORRECTION_BANK[unit_id]
     corr = corrections[seed % len(corrections)]
+    rule_tr = _sent_tr_map(corr["rule_en"], corr["rule_ur"], sent_cache)
     alt_wrong_1 = corr["incorrect"]
     alt_wrong_2 = corr["corrected"].replace(".", " yesterday.") if "." in corr["corrected"] else corr["corrected"] + " now"
     options = _deterministic_rotate(
@@ -652,10 +894,7 @@ def _make_exercise(
     return {
         "id": ex_id,
         "type": "sentence_correction",
-        "prompt": {
-            "en": "Spot the grammar mistake and pick the corrected sentence",
-            "ur": "گرامر کی غلطی پہچانیں اور درست جملہ منتخب کریں",
-        },
+        "prompt": dict(_PROMPT_TRANSLATIONS["sentence_correction"]),
         "payload": {
             "incorrect_sentence": corr["incorrect"],
             "error_token": corr["error_token"],
@@ -664,17 +903,26 @@ def _make_exercise(
             "options": options,
             "grammar_rule_en": corr["rule_en"],
             "grammar_rule_ur": corr["rule_ur"],
+            "grammar_rule_translations": rule_tr,
         },
         "hints": [
-            {
-                "en": f"Look closely at '{corr['error_token']}' in the sentence.",
-                "ur": f"جملے میں '{corr['error_token']}' کو غور سے دیکھیں۔",
-            }
+            _ml_hint_or_explanation(
+                f"Look closely at '{corr['error_token']}' in the sentence.",
+                f"جملے میں '{corr['error_token']}' کو غور سے دیکھیں۔",
+                {
+                    lc: f"Check '{corr['error_token']}' • {rule_tr[lc]}"
+                    for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+                },
+            )
         ],
-        "explanation": {
-            "en": f"{corr['rule_en']} Correct: {corr['corrected']}",
-            "ur": f"{corr['rule_ur']} درست جملہ: {corr['corrected']}",
-        },
+        "explanation": _ml_hint_or_explanation(
+            f"{corr['rule_en']} Correct: {corr['corrected']}",
+            f"{corr['rule_ur']} درست جملہ: {corr['corrected']}",
+            {
+                lc: f"{rule_tr[lc]} → {corr['corrected']}"
+                for lc in SUPPORTED_SOURCE_LANGUAGES if lc != "ur"
+            },
+        ),
         "difficulty": difficulty,
         "tags": tags,
     }
@@ -747,7 +995,13 @@ def build_pack(
     lessons_dir.mkdir(parents=True, exist_ok=True)
 
     vocab_items = build_vocab_items()
-    sentences = build_sentences(vocab_items, target_count=2500)
+    sentences = build_sentences(vocab_items, target_count=2800)
+    cache_path = PIPELINE_DIR / "multilang_cache.json"
+    sent_cache: dict[str, dict[str, str]] = (
+        json.loads(cache_path.read_text(encoding="utf-8")).get("sentences", {})
+        if cache_path.exists()
+        else {}
+    )
 
     extra_distractors: dict[str, list[str]] = {}
     if fetch_remote:
@@ -817,6 +1071,7 @@ def build_pack(
                         unit_vocab=unit_vocab,
                         skill_sentences=skill_sents,
                         extra_distractors=extra_distractors,
+                        sent_cache=sent_cache,
                     )
                     for ex_idx, recipe_key in enumerate(recipe)
                 ]

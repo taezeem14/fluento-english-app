@@ -51,71 +51,74 @@ class UnitHeader extends StatelessWidget {
     return Semantics(
       header: true,
       label: '$unitBadge: $title. $subtitle',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: AppRadii.lgAll,
-          boxShadow: <BoxShadow>[
-            BoxShadow(color: lip, offset: const Offset(0, 4)),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: AppRadii.smAll,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: AppSpacing.xs,
-                          vertical: 2,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: 4),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: AppRadii.lgAll,
+            boxShadow: <BoxShadow>[
+              BoxShadow(color: lip, offset: const Offset(0, 4)),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: AppRadii.smAll,
                         ),
-                        child: Text(
-                          unitBadge,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: palette.onAccent,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.8,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: AppSpacing.xs,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            unitBadge,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: palette.onAccent,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      title,
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: palette.onAccent,
-                        fontWeight: FontWeight.w800,
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        title,
+                        style: textTheme.headlineSmall?.copyWith(
+                          color: palette.onAccent,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: palette.onAccent.withValues(alpha: 0.9),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: palette.onAccent.withValues(alpha: 0.9),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              if (onGuidebookTap != null) ...<Widget>[
-                const SizedBox(width: AppSpacing.sm),
-                _GuidebookButton(
-                  label: guidebookLabel,
-                  fill: fill,
-                  lip: lip,
-                  onTap: onGuidebookTap!,
-                ),
+                if (onGuidebookTap != null) ...<Widget>[
+                  const SizedBox(width: AppSpacing.sm),
+                  _GuidebookButton(
+                    label: guidebookLabel,
+                    fill: fill,
+                    lip: lip,
+                    onTap: onGuidebookTap!,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

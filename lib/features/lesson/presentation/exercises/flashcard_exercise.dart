@@ -80,9 +80,19 @@ class _FlashcardExerciseState extends State<FlashcardExercise> {
     final pos = widget.item.readString('pos');
     final phonetic = widget.item.readString('phonetic');
     final emoji = widget.item.readString('emoji');
-    final translationUr = widget.item.readString('translation_ur');
+    final translationUr = widget.item.resolvePayloadText(
+      'translation_ur',
+      widget.nativeLanguageCode,
+      mapKey: 'translations',
+      suffixBaseKey: 'translation',
+    );
     final exampleEn = widget.item.readString('example_en');
-    final exampleUr = widget.item.readString('example_ur');
+    final exampleUr = widget.item.resolvePayloadText(
+      'example_ur',
+      widget.nativeLanguageCode,
+      mapKey: 'example_translations',
+      suffixBaseKey: 'example',
+    );
 
     final duration = AppMotion.duration(context, AppMotion.slow);
 

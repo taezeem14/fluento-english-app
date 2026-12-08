@@ -330,6 +330,8 @@ class _AppShellScaffold extends ConsumerWidget {
             border: Border(top: BorderSide(color: palette.border, width: 1.5)),
           ),
           child: NavigationBar(
+            height: 68,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             backgroundColor: palette.surfaceElevated,
             indicatorColor: palette.primary.withValues(alpha: 0.14),
             selectedIndex: navigationShell.currentIndex,

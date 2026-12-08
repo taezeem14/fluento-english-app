@@ -1,13 +1,28 @@
 import 'package:flutter/material.dart';
 
-/// Script-aware typography tokens for Fluento.
+/// Script-aware rounded typography tokens for Fluento.
 ///
-/// Uses bundled `Nunito` for Latin text and `NotoNastaliqUrdu` with generous
-/// vertical line height (`2.0`) for Urdu Nastaliq legibility.
+/// Uses bundled `Fredoka` (rounded geometric display headings & chunky CTAs)
+/// paired with static-weight `Nunito` for crisp Latin UI readability, plus
+/// `NotoNastaliqUrdu` (Urdu), `NotoSansArabic` (Arabic/Pashto),
+/// `NotoSansDevanagari` (Hindi), and `NotoSansBengali` (Bengali).
 abstract final class AppTypography {
+  static const String displayFontFamily = 'Fredoka';
   static const String latinFontFamily = 'Nunito';
   static const String urduFontFamily = 'NotoNastaliqUrdu';
+  static const String arabicFontFamily = 'NotoSansArabic';
+  static const String devanagariFontFamily = 'NotoSansDevanagari';
+  static const String bengaliFontFamily = 'NotoSansBengali';
   static const double urduLineHeight = 2;
+
+  static const List<String> _fallbackFamilies = <String>[
+    latinFontFamily,
+    displayFontFamily,
+    arabicFontFamily,
+    urduFontFamily,
+    devanagariFontFamily,
+    bengaliFontFamily,
+  ];
 
   static const Set<String> _rtlLanguages = <String>{
     'ur',
@@ -30,20 +45,20 @@ abstract final class AppTypography {
   }
 
   /// Returns the preferred font family for [langCode].
-  static String? fontFamilyFor(String langCode) {
+  static String? fontFamilyFor(String langCode, {bool display = false}) {
     switch (_normalizeCode(langCode)) {
       case 'ur':
         return urduFontFamily;
       case 'ps':
-        return urduFontFamily;
-      case 'en':
-        return latinFontFamily;
       case 'ar':
+        return arabicFontFamily;
       case 'hi':
+        return devanagariFontFamily;
       case 'bn':
-        return null;
+        return bengaliFontFamily;
+      case 'en':
       default:
-        return latinFontFamily;
+        return display ? displayFontFamily : latinFontFamily;
     }
   }
 
@@ -53,9 +68,9 @@ abstract final class AppTypography {
       case 'ur':
         return urduLineHeight;
       case 'ps':
-        return 1.9;
+        return 1.7;
       case 'ar':
-        return 1.65;
+        return 1.6;
       case 'hi':
         return 1.5;
       case 'bn':
@@ -74,16 +89,17 @@ abstract final class AppTypography {
     Color? color,
     double? height,
     double? letterSpacing,
+    bool display = false,
   }) {
     final normalized = _normalizeCode(langCode);
-    final family = fontFamilyFor(normalized);
+    final family = fontFamilyFor(normalized, display: display);
     final resolvedHeight = height ?? lineHeightFor(normalized);
     final resolvedLetterSpacing =
         letterSpacing ?? (isRtlLanguage(normalized) ? 0 : null);
 
     return TextStyle(
       fontFamily: family,
-      fontFamilyFallback: const <String>[latinFontFamily, urduFontFamily],
+      fontFamilyFallback: _fallbackFamilies,
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
@@ -102,7 +118,8 @@ abstract final class AppTypography {
     final normalized = _normalizeCode(languageCode);
     final isUrdu = normalized == 'ur';
     final isRtl = isRtlLanguage(normalized);
-    final baseFamily = fontFamilyFor(normalized);
+    final bodyFamily = fontFamilyFor(normalized);
+    final displayFamily = fontFamilyFor(normalized, display: true);
     final headingHeight = isUrdu ? urduLineHeight : 1.25;
     final bodyHeight = lineHeightFor(normalized);
 
@@ -112,10 +129,11 @@ abstract final class AppTypography {
       required Color color,
       required double height,
       double? letterSpacing,
+      bool isDisplay = false,
     }) {
       return TextStyle(
-        fontFamily: baseFamily,
-        fontFamilyFallback: const <String>[latinFontFamily, urduFontFamily],
+        fontFamily: isDisplay ? displayFamily : bodyFamily,
+        fontFamilyFallback: _fallbackFamilies,
         fontSize: size,
         fontWeight: weight,
         color: color,
@@ -127,47 +145,54 @@ abstract final class AppTypography {
     return TextTheme(
       displayLarge: buildStyle(
         size: 32,
-        weight: FontWeight.w800,
-        color: strongColor,
-        height: headingHeight,
-        letterSpacing: -0.5,
-      ),
-      displayMedium: buildStyle(
-        size: 28,
-        weight: FontWeight.w800,
-        color: strongColor,
-        height: headingHeight,
-        letterSpacing: -0.3,
-      ),
-      displaySmall: buildStyle(
-        size: 24,
-        weight: FontWeight.w800,
-        color: strongColor,
-        height: headingHeight,
-      ),
-      headlineLarge: buildStyle(
-        size: 24,
-        weight: FontWeight.w800,
-        color: strongColor,
-        height: headingHeight,
-      ),
-      headlineMedium: buildStyle(
-        size: 20,
-        weight: FontWeight.w800,
-        color: strongColor,
-        height: headingHeight,
-      ),
-      headlineSmall: buildStyle(
-        size: 18,
         weight: FontWeight.w700,
         color: strongColor,
         height: headingHeight,
+        letterSpacing: -0.3,
+        isDisplay: true,
+      ),
+      displayMedium: buildStyle(
+        size: 28,
+        weight: FontWeight.w700,
+        color: strongColor,
+        height: headingHeight,
+        letterSpacing: -0.2,
+        isDisplay: true,
+      ),
+      displaySmall: buildStyle(
+        size: 24,
+        weight: FontWeight.w700,
+        color: strongColor,
+        height: headingHeight,
+        isDisplay: true,
+      ),
+      headlineLarge: buildStyle(
+        size: 24,
+        weight: FontWeight.w700,
+        color: strongColor,
+        height: headingHeight,
+        isDisplay: true,
+      ),
+      headlineMedium: buildStyle(
+        size: 20,
+        weight: FontWeight.w700,
+        color: strongColor,
+        height: headingHeight,
+        isDisplay: true,
+      ),
+      headlineSmall: buildStyle(
+        size: 18,
+        weight: FontWeight.w600,
+        color: strongColor,
+        height: headingHeight,
+        isDisplay: true,
       ),
       titleLarge: buildStyle(
         size: 18,
-        weight: FontWeight.w800,
+        weight: FontWeight.w700,
         color: strongColor,
         height: bodyHeight,
+        isDisplay: true,
       ),
       titleMedium: buildStyle(
         size: 16,
@@ -201,10 +226,11 @@ abstract final class AppTypography {
       ),
       labelLarge: buildStyle(
         size: 15,
-        weight: FontWeight.w800,
+        weight: FontWeight.w700,
         color: strongColor,
         height: isUrdu ? urduLineHeight : 1.2,
         letterSpacing: 0.4,
+        isDisplay: true,
       ),
       labelMedium: buildStyle(
         size: 13,

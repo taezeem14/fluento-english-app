@@ -10,7 +10,17 @@ languages get rich native translations out of the box.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
+
+_CACHE_PATH = Path(__file__).resolve().parent / "multilang_cache.json"
+
+
+def _load_multilang_cache() -> dict[str, Any]:
+    if _CACHE_PATH.exists():
+        return json.loads(_CACHE_PATH.read_text(encoding="utf-8"))
+    return {}
 
 # Each unit contains 200 distinct real English words ordered roughly by
 # practical frequency and CEFR progression (A1 -> A2 -> B1 -> B2).
@@ -1234,6 +1244,218 @@ UNIT_6_VOCAB: list[tuple[str, str, str, str, str]] = [
     ("vital", "adjective", "/ˈvaɪtəl/", "انتہائی ضروری", "❤️"),
 ]
 
+UNIT_7_VOCAB: list[tuple[str, str, str, str, str]] = [
+    ("grocery", "noun", "/ˈɡroʊsəri/", "کریانہ", "🛒"),
+    ("spice", "noun", "/spaɪs/", "مصالحہ", "🌶️"),
+    ("ginger", "noun", "/ˈdʒɪndʒər/", "ادرک", "🫚"),
+    ("garlic", "noun", "/ˈɡɑːrlɪk/", "لہسن", "🧄"),
+    ("onion", "noun", "/ˈʌnjən/", "پیاز", "🧅"),
+    ("potato", "noun", "/pəˈteɪtoʊ/", "آلو", "🥔"),
+    ("tomato", "noun", "/təˈmeɪtoʊ/", "ٹماٹر", "🍅"),
+    ("spinach", "noun", "/ˈspɪnɪtʃ/", "پالک", "🥬"),
+    ("lentil", "noun", "/ˈlɛntɪl/", "دال", "🥣"),
+    ("flour", "noun", "/ˈflaʊər/", "آٹا", "🌾"),
+    ("sugar", "noun", "/ˈʃʊɡər/", "چینی", "🍚"),
+    ("salt", "noun", "/sɔːlt/", "نمک", "🧂"),
+    ("vinegar", "noun", "/ˈvɪnɪɡər/", "سرکہ", "🍾"),
+    ("honey", "noun", "/ˈhʌni/", "شہد", "🍯"),
+    ("yogurt", "noun", "/ˈjoʊɡərt/", "دہی", "🥛"),
+    ("dessert", "noun", "/dɪˈzɜːrt/", "میٹھا", "🍮"),
+    ("snack", "noun", "/snæk/", "ہلکا پھلکا ناشتہ", "🥨"),
+    ("waiter", "noun", "/ˈweɪtər/", "ویٹر", "🍽️"),
+    ("menu", "noun", "/ˈmɛnjuː/", "مینو", "📋"),
+    ("flavor", "noun", "/ˈfleɪvər/", "ذائقہ", "😋"),
+    ("crispy", "adjective", "/ˈkrɪspi/", "خستہ", "🥨"),
+    ("spicy", "adjective", "/ˈspaɪsi/", "مصالحے دار", "🌶️"),
+    ("tasty", "adjective", "/ˈteɪsti/", "مزیدار", "😋"),
+    ("sleeve", "noun", "/sliːv/", "آستین", "👔"),
+    ("collar", "noun", "/ˈkɒlər/", "کالر", "👕"),
+    ("pocket", "noun", "/ˈpɒkɪt/", "جیب", "👖"),
+    ("fabric", "noun", "/ˈfæbrɪk/", "کپڑا", "🧵"),
+    ("cotton", "noun", "/ˈkɒtən/", "سوت", "👕"),
+    ("tailor", "noun", "/ˈteɪlər/", "درزی", "🪡"),
+    ("size", "noun", "/saɪz/", "سائز", "📏"),
+    ("tight", "adjective", "/taɪt/", "تنگ", "👕"),
+    ("loose", "adjective", "/luːs/", "ڈھیلا", "🧥"),
+    ("receipt", "noun", "/rɪˈsiːt/", "رسید", "🧾"),
+    ("refund", "noun", "/ˈriːfʌnd/", "رقم واپسی", "💵"),
+    ("bargain", "verb", "/ˈbɑːrɡən/", "بھاؤ تاؤ کرنا", "🤝"),
+    ("discount", "noun", "/ˈdɪskaʊnt/", "رعایت", "🏷️"),
+    ("cashier", "noun", "/kæˈʃɪər/", "کیشیئر", "💳"),
+    ("wallet", "noun", "/ˈwɒlɪt/", "بٹوہ", "👛"),
+    ("coin", "noun", "/kɔɪn/", "سکہ", "🪙"),
+    ("change_noun", "noun", "/tʃeɪndʒ/", "کھلے پیسے", "🪙"),
+    ("queue", "noun", "/kjuː/", "قطار", "🚶"),
+    ("counter", "noun", "/ˈkaʊntər/", "کاؤنٹر", "🛎️"),
+    ("basket", "noun", "/ˈbæskɪt/", "ٹوکری", "🧺"),
+    ("trolley", "noun", "/ˈtrɒli/", "ٹرالی", "🛒"),
+    ("bakery", "noun", "/ˈbeɪkəri/", "بیکری", "🥐"),
+    ("butcher", "noun", "/ˈbʊtʃər/", "قصائی", "🥩"),
+    ("wholesale", "adjective", "/ˈhoʊlseɪl/", "تھوک", "📦"),
+    ("affordable", "adjective", "/əˈfɔːrdəbəl/", "قابل استطاعت", "💰"),
+    ("genuine_leather", "noun", "/ˈlɛðər/", "چمڑا", "👞"),
+    ("guarantee", "noun", "/ˌɡærənˈtiː/", "گارنٹی", "🛡️"),
+]
+
+UNIT_8_VOCAB: list[tuple[str, str, str, str, str]] = [
+    ("pharmacy", "noun", "/ˈfɑːrməsi/", "دواخانہ", "💊"),
+    ("pharmacist", "noun", "/ˈfɑːrməsɪst/", "دوا ساز", "🧑‍⚕️"),
+    ("capsule", "noun", "/ˈkæpsjuːl/", "کیپسول", "💊"),
+    ("syrup", "noun", "/ˈsɪrəp/", "شربت", "🧴"),
+    ("bandage", "noun", "/ˈbændɪdʒ/", "پٹی", "🩹"),
+    ("ointment", "noun", "/ˈɔɪntmənt/", "مرہم", "🧴"),
+    ("allergy", "noun", "/ˈælərdʒi/", "الرجی", "🤧"),
+    ("headache", "noun", "/ˈhɛdeɪk/", "سر درد", "🤕"),
+    ("cough", "noun", "/kɒf/", "کھانسی", "😷"),
+    ("dizzy", "adjective", "/ˈdɪzi/", "چکر آنا", "😵"),
+    ("ambulance", "noun", "/ˈæmbjʊləns/", "ایمبولینس", "🚑"),
+    ("emergency", "noun", "/ɪˈmɜːrdʒənsi/", "ہنگامی صورتحال", "🚨"),
+    ("rescue", "verb", "/ˈrɛskjuː/", "بچانا", "🛟"),
+    ("first_aid", "noun", "/ˌfɜːrst ˈeɪd/", "ابتدائی طبی امداد", "🩹"),
+    ("plumber", "noun", "/ˈplʌmər/", "پلمبر", "🔧"),
+    ("electrician", "noun", "/ɪˌlɛkˈtrɪʃən/", "الیکٹریشن", "⚡"),
+    ("leak", "noun", "/liːk/", "رساؤ", "💧"),
+    ("wrench", "noun", "/rɛntʃ/", "رينچ", "🔧"),
+    ("ladder", "noun", "/ˈlædər/", "سیڑھی", "🪜"),
+    ("curtain", "noun", "/ˈkɜːrtən/", "پردہ", "🪟"),
+    ("mattress", "noun", "/ˈmætrəs/", "گدا", "🛏️"),
+    ("blanket", "noun", "/ˈblæŋkɪt/", "کمبل", "🛌"),
+    ("heater", "noun", "/ˈhiːtər/", "ہیٹر", "🔥"),
+    ("breeze", "noun", "/briːz/", "تازہ ہوا", "🌬️"),
+    ("humidity", "noun", "/hjuːˈmɪdəti/", "نمی", "💦"),
+    ("monsoon", "noun", "/mɒnˈsuːn/", "مانسون", "🌧️"),
+    ("thunder", "noun", "/ˈθʌndər/", "گرج", "⛈️"),
+    ("hail", "noun", "/heɪl/", "اولے", "🌨️"),
+    ("forecast", "noun", "/ˈfɔːrkæst/", "پیشگوئی", "🌤️"),
+    ("shelter", "noun", "/ˈʃɛltər/", "پناہ گاہ", "🏠"),
+    ("guest", "noun", "/ɡɛst/", "مہمان", "🫂"),
+    ("host", "noun", "/hoʊst/", "میزبان", "🏠"),
+    ("hospitality", "noun", "/ˌhɒspɪˈtælɪti/", "مہمان نوازی", "☕"),
+    ("invitation", "noun", "/ˌɪnvɪˈteɪʃən/", "دعوت نامہ", "✉️"),
+    ("festival", "noun", "/ˈfɛstɪvəl/", "تہوار", "🎉"),
+    ("lantern", "noun", "/ˈlæntərn/", "لالٹین", "🏮"),
+    ("neighborly", "adjective", "/ˈneɪbərli/", "ملنسار", "🤝"),
+    ("volunteer", "noun", "/ˌvɒlənˈtɪər/", "رضاکار", "🙋"),
+    ("charity", "noun", "/ˈtʃærɪti/", "خیرات", "🤲"),
+    ("hygiene", "noun", "/ˈhaɪdʒiːn/", "صفائی", "🧼"),
+    ("vaccine", "noun", "/vækˈsiːn/", "ویکسین", "💉"),
+    ("thermometer", "noun", "/θərˈmɒmɪtər/", "تھرمامیٹر", "🌡️"),
+    ("stretch", "verb", "/strɛtʃ/", "جسم کھینچنا", "🧘"),
+    ("recover", "verb", "/rɪˈkʌvər/", "صحت یاب ہونا", "💚"),
+    ("remedy", "noun", "/ˈrɛmədi/", "علاج", "🍵"),
+    ("clinic", "noun", "/ˈklɪnɪk/", "کلینک", "🏥"),
+    ("appointment", "noun", "/əˈpɔɪntmənt/", "ملاقات کا وقت", "🗓️"),
+    ("symptom", "noun", "/ˈsɪmptəm/", "علامت", "🩺"),
+    ("calmly", "adverb", "/ˈkɑːmli/", "پرسکون انداز سے", "😌"),
+    ("safely", "adverb", "/ˈseɪfli/", "بحفاظت", "🛡️"),
+]
+
+UNIT_9_VOCAB: list[tuple[str, str, str, str, str]] = [
+    ("browser", "noun", "/ˈbraʊzər/", "براؤزر", "🌐"),
+    ("keyboard", "noun", "/ˈkiːbɔːrd/", "کی بورڈ", "⌨️"),
+    ("laptop", "noun", "/ˈlæptɒp/", "لیپ ٹاپ", "💻"),
+    ("charger", "noun", "/ˈtʃɑːrdʒər/", "چارجر", "🔌"),
+    ("headphones", "noun", "/ˈhɛdfoʊnz/", "ہیڈ فونز", "🎧"),
+    ("microphone", "noun", "/ˈmaɪkrəfoʊn/", "مائیکروفون", "🎙️"),
+    ("webcam", "noun", "/ˈwɛbkæm/", "ویب کیم", "📷"),
+    ("mute", "verb", "/mjuːt/", "آواز بند کرنا", "🔇"),
+    ("unmute", "verb", "/ʌnˈmjuːt/", "آواز کھولنا", "🔊"),
+    ("screen", "noun", "/skriːn/", "اسکرین", "🖥️"),
+    ("password", "noun", "/ˈpæswɜːrd/", "پاس ورڈ", "🔐"),
+    ("privacy", "noun", "/ˈprɪvəsi/", "رازداری", "🛡️"),
+    ("encryption", "noun", "/ɪnˈkrɪpʃən/", "انکرپشن", "🔒"),
+    ("backup", "noun", "/ˈbækʌp/", "بیک اپ", "💾"),
+    ("software", "noun", "/ˈsɒftwɛər/", "سافٹ ویئر", "📀"),
+    ("algorithm", "noun", "/ˈælɡərɪðəm/", "الگورتھم", "🧠"),
+    ("database", "noun", "/ˈdeɪtəbeɪs/", "ڈیٹا بیس", "🗄️"),
+    ("debug", "verb", "/diːˈbʌɡ/", "خرابی ٹھیک کرنا", "🐛"),
+    ("deploy", "verb", "/dɪˈplɔɪ/", "جاری کرنا", "🚀"),
+    ("upload", "verb", "/ˈʌploʊd/", "اپ لوڈ کرنا", "⬆️"),
+    ("download", "verb", "/ˈdaʊnloʊd/", "ڈاؤن لوڈ کرنا", "⬇️"),
+    ("folder", "noun", "/ˈfoʊldər/", "فولڈر", "📁"),
+    ("attachment", "noun", "/əˈtætʃmənt/", "منسلک فائل", "📎"),
+    ("deadline", "noun", "/ˈdɛdlaɪn/", "آخری تاریخ", "⏳"),
+    ("milestone", "noun", "/ˈmaɪlstoʊn/", "اہم سنگ میل", "🏁"),
+    ("agenda", "noun", "/əˈdʒɛndə/", "ایجنڈا", "📝"),
+    ("summary", "noun", "/ˈsʌməri/", "خلاصہ", "📄"),
+    ("feedback", "noun", "/ˈfiːdbæk/", "رائے", "💬"),
+    ("workflow", "noun", "/ˈwɜːrkfloʊ/", "کام کا طریقہ", "⚙️"),
+    ("shortcut", "noun", "/ˈʃɔːrtkʌt/", "شارٹ کٹ", "⚡"),
+    ("notification", "noun", "/ˌnoʊtɪfɪˈkeɪʃən/", "اطلاع", "🔔"),
+    ("storage", "noun", "/ˈstɔːrɪdʒ/", "اسٹوریج", "💿"),
+    ("bandwidth", "noun", "/ˈbændwɪdθ/", "انٹرنیٹ رفتار", "📶"),
+    ("latency", "noun", "/ˈleɪtənsi/", "تاخیر", "⏱️"),
+    ("server", "noun", "/ˈsɜːrvər/", "سرور", "🖥️"),
+    ("cloud_computing", "noun", "/klaʊd/", "کلاؤڈ", "☁️"),
+    ("remote", "adjective", "/rɪˈmoʊt/", "ریموٹ / دور دراز", "🏡"),
+    ("collaborate", "verb", "/kəˈlæbəreɪt/", "مل کر کام کرنا", "🤝"),
+    ("sync", "verb", "/sɪŋk/", "ہم آہنگ کرنا", "🔄"),
+    ("verify", "verb", "/ˈvɛrɪfaɪ/", "تصدیق کرنا", "✅"),
+    ("install", "verb", "/ɪnˈstɔːl/", "انسٹال کرنا", "📲"),
+    ("uninstall", "verb", "/ˌʌnɪnˈstɔːl/", "ان انسٹال کرنا", "🗑️"),
+    ("refresh", "verb", "/rɪˈfrɛʃ/", "تازہ کرنا", "🔄"),
+    ("credential", "noun", "/krɪˈdɛnʃəl/", "اسناد", "🪪"),
+    ("phishing", "noun", "/ˈfɪʃɪŋ/", "آن لائن دھوکہ", "🎣"),
+    ("spreadsheet", "noun", "/ˈsprɛdʃiːt/", "اسپریڈشیٹ", "📊"),
+    ("presentation", "noun", "/ˌprɛzənˈteɪʃən/", "پریزنٹیشن", "📽️"),
+    ("freelance", "adjective", "/ˈfriːlæns/", "فری لانس", "💼"),
+    ("invoice", "noun", "/ˈɪnvɔɪs/", "بل / انوائس", "🧾"),
+    ("portfolio", "noun", "/pɔːrtˈfoʊlioʊ/", "پورٹ فولیو", "🗂️"),
+]
+
+UNIT_10_VOCAB: list[tuple[str, str, str, str, str]] = [
+    ("narrative", "noun", "/ˈnærətɪv/", "کہانی / بیانیہ", "📖"),
+    ("suspense", "noun", "/səˈspɛns/", "تجسس", "😮"),
+    ("climax", "noun", "/ˈklaɪmæks/", "عروج", "🏔️"),
+    ("metaphor", "noun", "/ˈmɛtəfɔːr/", "استعارہ", "🎭"),
+    ("proverb", "noun", "/ˈprɒvɜːrb/", "ضرب المثل", "📜"),
+    ("idiom", "noun", "/ˈɪdiəm/", "محاورہ", "💬"),
+    ("irony", "noun", "/ˈaɪrəni/", "طنز و مزاح", "😏"),
+    ("vivid", "adjective", "/ˈvɪvɪd/", "واضح اور جاندار", "🌈"),
+    ("captivating", "adjective", "/ˈkæptɪveɪtɪŋ/", "دلفریب", "✨"),
+    ("thesis", "noun", "/ˈθiːsɪs/", "مقالے کا مرکزی نکتہ", "🎓"),
+    ("evidence", "noun", "/ˈɛvɪdəns/", "ثبوت", "🔎"),
+    ("criterion", "noun", "/kraɪˈtɪəriən/", "معیار", "📐"),
+    ("hypothesis", "noun", "/haɪˈpɒθɪsɪs/", "مفروضہ", "🧪"),
+    ("synthesis", "noun", "/ˈsɪnθəsɪs/", "تجزیاتی خلاصہ", "🔗"),
+    ("nuance", "noun", "/ˈnjuːɑːns/", "باریکی", "🎨"),
+    ("etiquette", "noun", "/ˈɛtɪkət/", "آداب", "🎩"),
+    ("diplomacy", "noun", "/dɪˈploʊməsi/", "حکمت عملی", "🕊️"),
+    ("empathy", "noun", "/ˈɛmpəθi/", "ہمدردی", "💞"),
+    ("resilience", "noun", "/rɪˈzɪliəns/", "لچک اور حوصلہ", "🌱"),
+    ("integrity", "noun", "/ɪnˈtɛɡrɪti/", "دیانت داری", "⚖️"),
+    ("visionary", "adjective", "/ˈvɪʒənəri/", "دور اندیش", "🔭"),
+    ("persuade", "verb", "/pərˈsweɪd/", "قائل کرنا", "🗣️"),
+    ("elaborate", "verb", "/ɪˈlæbəreɪt/", "تفصیل بتانا", "📝"),
+    ("summarize", "verb", "/ˈsʌməraɪz/", "خلاصہ بیان کرنا", "📋"),
+    ("emphasize", "verb", "/ˈɛmfəsaɪz/", "زور دینا", "❗"),
+    ("clarify", "verb", "/ˈklærɪfaɪ/", "وضاحت کرنا", "💡"),
+    ("counterargument", "noun", "/ˈkaʊntərˌɑːrɡjumənt/", "جوابی دلیل", "⚖️"),
+    ("consensus", "noun", "/kənˈsɛnsəs/", "اتفاق رائے", "🤝"),
+    ("compromise", "noun", "/ˈkɒmprəmaɪz/", "سمجھوتہ", "🕊️"),
+    ("landmark", "noun", "/ˈlændmɑːrk/", "تاریخی مقام", "🏛️"),
+    ("heritage", "noun", "/ˈhɛrɪtɪdʒ/", "ثقافتی ورثہ", "🏺"),
+    ("tradition", "noun", "/trəˈdɪʃən/", "روایت", "🕯️"),
+    ("custom", "noun", "/ˈkʌstəm/", "رسم و رواج", "🎊"),
+    ("journalism", "noun", "/ˈdʒɜːrnəlɪzəm/", "صحافت", "📰"),
+    ("editorial", "noun", "/ˌɛdɪˈtɔːriəl/", "اداریہ", "✍️"),
+    ("podcast", "noun", "/ˈpɒdkæst/", "پوڈ کاسٹ", "🎙️"),
+    ("documentary", "noun", "/ˌdɒkjʊˈmɛntəri/", "دستاویزی فلم", "🎬"),
+    ("charisma", "noun", "/kəˈrɪzmə/", "کرشماتی شخصیت", "🌟"),
+    ("poise", "noun", "/pɔɪz/", "وقار اور توازن", "🦢"),
+    ("composure", "noun", "/kəmˈpoʊʒər/", "خود اعتمادی", "🧘"),
+    ("aspiration", "noun", "/ˌæspəˈreɪʃən/", "بلند آرزو", "🌠"),
+    ("breakthrough", "noun", "/ˈbreɪkθruː/", "بڑی کامیابی", "💥"),
+    ("momentum", "noun", "/moʊˈmɛntəm/", "رفتار و تسلسل", "🚄"),
+    ("benchmark", "noun", "/ˈbɛntʃmɑːrk/", "پیمانہ", "📊"),
+    ("outweigh", "verb", "/ˌaʊtˈweɪ/", "زیادہ وزن رکھنا", "⚖️"),
+    ("undoubtedly", "adverb", "/ʌnˈdaʊtɪdli/", "بلا شبہ", "✅"),
+    ("nonetheless", "adverb", "/ˌnʌnðəˈlɛs/", "تا ہم", "↩️"),
+    ("eloquently", "adverb", "/ˈɛləkwəntli/", "فصاحت سے", "🎤"),
+    ("sincerely", "adverb", "/sɪnˈsɪərli/", "خلوص دل سے", "💙"),
+    ("unforgettable", "adjective", "/ˌʌnfərˈɡɛtəbəl/", "ناقابل فراموش", "🌟"),
+]
+
 # Genuine multilingual translations (hi, ar, ps, bn) for core high-frequency vocabulary.
 MULTILANG_CORE: dict[str, dict[str, str]] = {
     "hello": {"hi": "नमस्ते", "ar": "مرحباً", "ps": "سلام", "bn": "হ্যালো"},
@@ -1331,7 +1553,10 @@ def _build_example_pair(word: str, pos: str, ur: str) -> tuple[str, str]:
 
 
 def build_vocab_items() -> list[dict[str, Any]]:
-    """Build exactly 1,200 unique, schema-valid vocabulary items across Units 1-6."""
+    """Build curated unique vocabulary items across Units 1-10."""
+    cache = _load_multilang_cache()
+    vocab_cache: dict[str, dict[str, str]] = cache.get("vocab", {})
+
     unit_banks: list[tuple[str, str, list[tuple[str, str, str, str, str]]]] = [
         ("unit_1", "A1", UNIT_1_VOCAB),
         ("unit_2", "A1", UNIT_2_VOCAB),
@@ -1339,6 +1564,10 @@ def build_vocab_items() -> list[dict[str, Any]]:
         ("unit_4", "A2", UNIT_4_VOCAB),
         ("unit_5", "B1", UNIT_5_VOCAB),
         ("unit_6", "B2", UNIT_6_VOCAB),
+        ("unit_7", "A2", UNIT_7_VOCAB),
+        ("unit_8", "B1", UNIT_8_VOCAB),
+        ("unit_9", "B1", UNIT_9_VOCAB),
+        ("unit_10", "B2", UNIT_10_VOCAB),
     ]
 
     items: list[dict[str, Any]] = []
@@ -1358,6 +1587,10 @@ def build_vocab_items() -> list[dict[str, Any]]:
             translations: dict[str, str] = {"ur": ur}
             if display in MULTILANG_CORE:
                 translations.update(MULTILANG_CORE[display])
+            if display in vocab_cache:
+                for lc, val in vocab_cache[display].items():
+                    if lc not in translations and val:
+                        translations[lc] = val
             ex_en, ex_ur = _build_example_pair(display, pos, ur)
             items.append(
                 {

@@ -22,11 +22,12 @@ class TranslateToEnExercise extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.fluentoPalette;
-    final sourceText = item.readString('source_text');
-    final sourceLang = item.readString(
-      'source_lang',
-      fallback: nativeLanguageCode,
+    final sourceText = item.resolvePayloadText(
+      'source_text',
+      nativeLanguageCode,
+      mapKey: 'source_translations',
     );
+    final sourceLang = nativeLanguageCode;
     final tokens = item.readStringList('word_bank_tokens');
     final accepted = item.readStringList('accepted_answers');
     final allowTyping = item.readBool('allow_typing', fallback: true);

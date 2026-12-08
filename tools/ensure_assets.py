@@ -12,11 +12,47 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 
 FONT_SOURCES = {
-    ROOT / "assets" / "fonts" / "Nunito-Variable.ttf": (
-        "https://github.com/google/fonts/raw/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
+    ROOT / "assets" / "fonts" / "Fredoka-Medium.ttf": (
+        "https://fonts.gstatic.com/s/fredoka/v17/X7nP4b87HvSqjb_WIi2yDCRwoQ_k7367_B-i2yQag0-mac3OwyLMFg.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "Fredoka-SemiBold.ttf": (
+        "https://fonts.gstatic.com/s/fredoka/v17/X7nP4b87HvSqjb_WIi2yDCRwoQ_k7367_B-i2yQag0-mac3OLyXMFg.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "Fredoka-Bold.ttf": (
+        "https://fonts.gstatic.com/s/fredoka/v17/X7nP4b87HvSqjb_WIi2yDCRwoQ_k7367_B-i2yQag0-mac3OFiXMFg.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "Nunito-Regular.ttf": (
+        "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "Nunito-SemiBold.ttf": (
+        "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDGUmRTM.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "Nunito-Bold.ttf": (
+        "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "Nunito-ExtraBold.ttf": (
+        "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDDsmRTM.ttf"
     ),
     ROOT / "assets" / "fonts" / "NotoNastaliqUrdu-Variable.ttf": (
         "https://github.com/google/fonts/raw/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "NotoSansArabic-Regular.ttf": (
+        "https://fonts.gstatic.com/s/notosansarabic/v33/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCfyGyvuw.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "NotoSansArabic-Bold.ttf": (
+        "https://fonts.gstatic.com/s/notosansarabic/v33/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCfL2uvuw.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "NotoSansDevanagari-Regular.ttf": (
+        "https://fonts.gstatic.com/s/notosansdevanagari/v33/TuGoUUFzXI5FBtUq5a8bjKYTZjtRU6Sgv3NaV_SNmI0b8QQCQmHn6B2OHjbL_08AlXQly-A.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "NotoSansDevanagari-Bold.ttf": (
+        "https://fonts.gstatic.com/s/notosansdevanagari/v33/TuGoUUFzXI5FBtUq5a8bjKYTZjtRU6Sgv3NaV_SNmI0b8QQCQmHn6B2OHjbL_08AlZMiy-A.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "NotoSansBengali-Regular.ttf": (
+        "https://fonts.gstatic.com/s/notosansbengali/v33/Cn-SJsCGWQxOjaGwMQ6fIiMywrNJIky6nvd8BjzVMvJx2mcSPVFpVEqE-6KmsolLudA.ttf"
+    ),
+    ROOT / "assets" / "fonts" / "NotoSansBengali-Bold.ttf": (
+        "https://fonts.gstatic.com/s/notosansbengali/v33/Cn-SJsCGWQxOjaGwMQ6fIiMywrNJIky6nvd8BjzVMvJx2mcSPVFpVEqE-6Kmsm5MudA.ttf"
     ),
 }
 

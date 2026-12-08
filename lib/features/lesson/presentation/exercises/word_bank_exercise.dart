@@ -22,11 +22,12 @@ class WordBankExercise extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.fluentoPalette;
-    final sourceText = item.readString('source_text');
-    final sourceLang = item.readString(
-      'source_lang',
-      fallback: nativeLanguageCode,
+    final sourceText = item.resolvePayloadText(
+      'source_text',
+      nativeLanguageCode,
+      mapKey: 'source_translations',
     );
+    final sourceLang = nativeLanguageCode;
     final targetLang = item.readString('target_lang', fallback: 'en');
     final correctTokens = item.readStringList('correct_tokens');
     final distractorTokens = item.readStringList('distractor_tokens');

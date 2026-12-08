@@ -74,7 +74,11 @@ class _MultipleChoiceExerciseState extends State<MultipleChoiceExercise> {
   Widget build(BuildContext context) {
     final palette = context.fluentoPalette;
     final mode = widget.item.readString('mode', fallback: 'text');
-    final question = widget.item.readString('question');
+    final question = widget.item.resolvePayloadText(
+      'question',
+      widget.nativeLanguageCode,
+      mapKey: 'question_translations',
+    );
     final questionEmoji = widget.item.readString('question_emoji');
 
     return Column(

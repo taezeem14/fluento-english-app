@@ -311,6 +311,98 @@ CORRECTION_BANK: dict[str, list[dict[str, str]]] = {
             "rule_ur": "دوسرے شرطیہ جملے میں 'if' کے بعد 'had' لگائیں، 'would have' نہیں۔",
         },
     ],
+    "unit_7": [
+        {
+            "incorrect": "How many does this fresh honey cost?",
+            "error_token": "How many",
+            "corrected": "How much does this fresh honey cost?",
+            "rule_en": "Use 'How much' for prices and uncountable nouns.",
+            "rule_ur": "قیمت اور غیر شمار اشیاء کے لیے 'How much' استعمال کریں۔",
+        },
+        {
+            "incorrect": "Could you give me two breads from the bakery?",
+            "error_token": "two breads",
+            "corrected": "Could you give me two loaves of bread from the bakery?",
+            "rule_en": "'Bread' is uncountable; count it using 'loaves' or 'slices'.",
+            "rule_ur": "'bread' غیر شمار اسم ہے؛ گنتی کے لیے 'loaves' یا 'slices' لگائیں۔",
+        },
+        {
+            "incorrect": "I want returning this jacket for a larger size.",
+            "error_token": "returning",
+            "corrected": "I want to return this jacket for a larger size.",
+            "rule_en": "Use the infinitive 'to return' after 'want'.",
+            "rule_ur": "'want' کے بعد ہمیشہ 'to + verb' ('to return') آتا ہے۔",
+        },
+    ],
+    "unit_8": [
+        {
+            "incorrect": "You should to take this syrup after dinner.",
+            "error_token": "should to",
+            "corrected": "You should take this syrup after dinner.",
+            "rule_en": "Modal verbs like 'should' are never followed by 'to'.",
+            "rule_ur": "'should' کے بعد 'to' نہیں لگاتے؛ سیدھا 'should take' کہیں۔",
+        },
+        {
+            "incorrect": "The plumber has came to fix the kitchen leak.",
+            "error_token": "has came",
+            "corrected": "The plumber has come to fix the kitchen leak.",
+            "rule_en": "After 'has/have', always use the past participle ('come').",
+            "rule_ur": "'has/have' کے بعد فعل کی تیسری فارم ('come') استعمال کریں۔",
+        },
+        {
+            "incorrect": "Please make yourself in home during the festival.",
+            "error_token": "in home",
+            "corrected": "Please make yourself at home during the festival.",
+            "rule_en": "The natural English idiom is 'make yourself at home'.",
+            "rule_ur": "درست محاورہ 'make yourself at home' ہے۔",
+        },
+    ],
+    "unit_9": [
+        {
+            "incorrect": "Please verify if the files was uploaded safely.",
+            "error_token": "was",
+            "corrected": "Please verify if the files were uploaded safely.",
+            "rule_en": "Plural nouns like 'files' require the plural verb 'were'.",
+            "rule_ur": "جمع اسم 'files' کے ساتھ جمع فعل 'were' استعمال ہوتا ہے۔",
+        },
+        {
+            "incorrect": "We are collaborating together since Monday morning.",
+            "error_token": "are collaborating",
+            "corrected": "We have been collaborating together since Monday morning.",
+            "rule_en": "Use Present Perfect Continuous with 'since' + starting time.",
+            "rule_ur": "مقررہ وقت ('since Monday') کے ساتھ 'have been collaborating' لگائیں۔",
+        },
+        {
+            "incorrect": "Avoid to click any suspicious email attachments.",
+            "error_token": "to click",
+            "corrected": "Avoid clicking any suspicious email attachments.",
+            "rule_en": "Use the '-ing' gerund directly after 'avoid'.",
+            "rule_ur": "'avoid' کے بعد فعل کی '-ing' شکل ('clicking') آتی ہے۔",
+        },
+    ],
+    "unit_10": [
+        {
+            "incorrect": "Not only she wrote clearly, she also spoke persuasively.",
+            "error_token": "Not only she wrote",
+            "corrected": "Not only did she write clearly, she also spoke persuasively.",
+            "rule_en": "Invert the auxiliary verb ('did she write') after 'Not only'.",
+            "rule_ur": "'Not only' سے شروع ہونے والے جملے میں 'did she write' کی ترتیب آتی ہے۔",
+        },
+        {
+            "incorrect": "He elaborated his viewpoint very fluent during the debate.",
+            "error_token": "very fluent",
+            "corrected": "He elaborated his viewpoint very fluently during the debate.",
+            "rule_en": "Modify verbs with adverbs ending in '-ly' ('fluently').",
+            "rule_ur": "فعل کی کیفیت بتانے کے لیے متعلق فعل ('fluently') استعمال کریں۔",
+        },
+        {
+            "incorrect": "The documentary raised many insightful question for our class.",
+            "error_token": "question",
+            "corrected": "The documentary raised many insightful questions for our class.",
+            "rule_en": "Use a plural noun ('questions') after 'many'.",
+            "rule_ur": "'many' کے بعد ہمیشہ جمع اسم ('questions') آتا ہے۔",
+        },
+    ],
 }
 
 # ---------------------------------------------------------------------------
@@ -707,6 +799,130 @@ DIALOGUE_BANK: dict[str, list[dict[str, Any]]] = {
             "correct_option_id": "a",
         },
     ],
+    "unit_7": [
+        {
+            "context_en": "Asking the cashier for a discount and receipt at the market",
+            "context_ur": "بازار میں کیشیئر سے رعایت اور رسید طلب کرنا",
+            "turns": [
+                {
+                    "speaker": "Cashier",
+                    "text_en": "Your fresh vegetables and spices come to twenty dollars.",
+                    "text_ur": "آپ کی تازہ سبزیاں اور مصالحے بیس ڈالر کے ہو گئے ہیں۔",
+                }
+            ],
+            "options": [
+                {
+                    "id": "a",
+                    "text_en": "Thank you! Here is cash, and could I please get the receipt?",
+                    "text_ur": "شکریہ! یہ نقد رقم لیں، کیا مجھے براہ کرم رسید مل سکتی ہے؟",
+                },
+                {
+                    "id": "b",
+                    "text_en": "My shirt collar is very spicy today.",
+                    "text_ur": "میری قمیض کا کالر آج بہت مصالحے دار ہے۔",
+                },
+                {
+                    "id": "c",
+                    "text_en": "Please put the receipt inside the onion.",
+                    "text_ur": "براہ کرم رسید پیاز کے اندر رکھ دیں۔",
+                },
+            ],
+            "correct_option_id": "a",
+        },
+    ],
+    "unit_8": [
+        {
+            "context_en": "Speaking with a pharmacist about headache and allergy medicine",
+            "context_ur": "فارماسسٹ سے سر درد اور الرجی کی دوا کے بارے میں بات کرنا",
+            "turns": [
+                {
+                    "speaker": "Pharmacist",
+                    "text_en": "How can I help you feel better today?",
+                    "text_ur": "آج آپ کی طبیعت بہتر بنانے میں میں کیا مدد کر سکتا ہوں؟",
+                }
+            ],
+            "options": [
+                {
+                    "id": "a",
+                    "text_en": "I have a mild headache and allergy. Which syrup or capsule should I take?",
+                    "text_ur": "مجھے ہلکا سر درد اور الرجی ہے۔ مجھے کون سا شربت یا کیپسول لینا چاہیے؟",
+                },
+                {
+                    "id": "b",
+                    "text_en": "The plumber fixed our thermometer yesterday.",
+                    "text_ur": "پلمبر نے کل ہمارا تھرمامیٹر ٹھیک کیا۔",
+                },
+                {
+                    "id": "c",
+                    "text_en": "My blanket needs two spoons after dinner.",
+                    "text_ur": "میرے کمبل کو رات کے کھانے کے بعد دو چمچ چاہئیں۔",
+                },
+            ],
+            "correct_option_id": "a",
+        },
+    ],
+    "unit_9": [
+        {
+            "context_en": "Handling an audio glitch during a remote team call",
+            "context_ur": "آن لائن ٹیم کال کے دوران آواز کی خرابی سنبھالنا",
+            "turns": [
+                {
+                    "speaker": "Teammate",
+                    "text_en": "Can you see my screen with the project milestones now?",
+                    "text_ur": "کیا اب آپ کو پروجیکٹ کے مراحل والی میری اسکرین نظر آ رہی ہے؟",
+                }
+            ],
+            "options": [
+                {
+                    "id": "a",
+                    "text_en": "Yes, I can see it clearly! Please also upload the summary before the deadline.",
+                    "text_ur": "جی ہاں، واضح نظر آ رہی ہے! براہ کرم آخری تاریخ سے پہلے خلاصہ بھی اپ لوڈ کر دیں۔",
+                },
+                {
+                    "id": "b",
+                    "text_en": "Please mute my keyboard encryption right now.",
+                    "text_ur": "براہ کرم ابھی میرے کی بورڈ کی انکرپشن بند کر دیں۔",
+                },
+                {
+                    "id": "c",
+                    "text_en": "I forgot my webcam inside the grocery basket.",
+                    "text_ur": "میں اپنا ویب کیم کریانے کی ٹوکری میں بھول گیا۔",
+                },
+            ],
+            "correct_option_id": "a",
+        },
+    ],
+    "unit_10": [
+        {
+            "context_en": "Summarizing an insightful argument during a panel discussion",
+            "context_ur": "پینل مباحثے کے دوران ایک بصیرت افروز دلیل کا خلاصہ بیان کرنا",
+            "turns": [
+                {
+                    "speaker": "Moderator",
+                    "text_en": "How would you reconcile these two viewpoints for our audience?",
+                    "text_ur": "آپ ہمارے سامعین کے لیے ان دو آراء میں توازن کیسے پیدا کریں گے؟",
+                }
+            ],
+            "options": [
+                {
+                    "id": "a",
+                    "text_en": "Both sides offer valid evidence; ultimately, we can reach a practical consensus.",
+                    "text_ur": "دونوں فریق معقول ثبوت پیش کرتے ہیں؛ بالآخر ہم ایک عملی اتفاق رائے پر پہنچ سکتے ہیں۔",
+                },
+                {
+                    "id": "b",
+                    "text_en": "My metaphor cooked spicy rice this morning.",
+                    "text_ur": "میرے استعارے نے آج صبح مصالحے دار چاول پکائے۔",
+                },
+                {
+                    "id": "c",
+                    "text_en": "Undoubtedly, the landmark forgot its keyboard.",
+                    "text_ur": "بلاشبہ تاریخی مقام اپنا کی بورڈ بھول گیا۔",
+                },
+            ],
+            "correct_option_id": "a",
+        },
+    ],
 }
 
 # ---------------------------------------------------------------------------
@@ -813,6 +1029,26 @@ CURATED_ANCHOR_SENTENCES: list[tuple[str, str, str, str, list[str]]] = [
     ("unit_6", "u6_s4", "Despite the obstacle, she remained remarkably resilient.", "رکاوٹ کے باوجود وہ غیر معمولی طور پر ثابت قدم رہیں۔", ["idioms"]),
     ("unit_6", "u6_s5", "I appreciate your constructive feedback on my proposal.", "میں اپنی تجویز پر آپ کے تعمیری تاثرات کی قدر کرتا ہوں۔", ["diplomacy"]),
     ("unit_6", "u6_s5", "Ultimately, clear communication builds lasting professional trust.", "بالآخر، واضح گفتگو پائیدار پیشہ ورانہ اعتماد پیدا کرتی ہے۔", ["diplomacy"]),
+    ("unit_7", "u7_s1", "Please weigh two kilograms of fresh onions and garlic.", "براہ کرم دو کلو تازہ پیاز اور لہسن تول دیں۔", ["market", "a2"]),
+    ("unit_7", "u7_s2", "I would like crispy snacks and warm cardamom tea.", "مجھے خستہ ناشتہ اور الائچی والی گرم چائے چاہیے۔", ["food", "a2"]),
+    ("unit_7", "u7_s3", "Excuse me, could I try this cotton shirt in medium?", "معذرت، کیا میں یہ سوتی قمیض درمیانے سائز میں پہن کر دیکھ سکتا ہوں؟", ["clothing", "a2"]),
+    ("unit_7", "u7_s4", "Does the cashier accept cards or only cash here?", "کیا یہاں کیشیئر کارڈ قبول کرتا ہے یا صرف نقد؟", ["payments", "a2"]),
+    ("unit_7", "u7_s5", "If we buy wholesale, can you offer a small discount?", "اگر ہم تھوک میں خریدیں تو کیا آپ تھوڑی رعایت دے سکتے ہیں؟", ["bargaining", "a2"]),
+    ("unit_8", "u8_s1", "Take one spoonful of this soothing syrup after meals.", "کھانے کے بعد اس آرام دہ شربت کا ایک چمچ لیں۔", ["pharmacy", "b1"]),
+    ("unit_8", "u8_s2", "Please call the ambulance calmly and stay nearby.", "براہ کرم پرسکون رہ کر ایمبولینس کو کال کریں اور پاس رہیں۔", ["emergency", "b1"]),
+    ("unit_8", "u8_s3", "The plumber fixed the kitchen leak before evening.", "پلمبر نے شام سے پہلے باورچی خانے کا رساؤ ٹھیک کر دیا۔", ["home", "b1"]),
+    ("unit_8", "u8_s4", "According to the forecast, heavy monsoon rain starts tonight.", "پیشگوئی کے مطابق آج رات تیز مانسون بارش شروع ہوگی۔", ["weather", "b1"]),
+    ("unit_8", "u8_s5", "Please make yourself at home and enjoy warm hospitality.", "براہ کرم اسے اپنا گھر سمجھیں اور مہمان نوازی سے لطف اٹھائیں۔", ["hosting", "b1"]),
+    ("unit_9", "u9_s1", "Your microphone was muted during the morning meeting.", "صبح کی میٹنگ کے دوران آپ کا مائیکروفون بند تھا۔", ["remote", "b1"]),
+    ("unit_9", "u9_s2", "Always protect your privacy with strong passwords and encryption.", "مضبوط پاس ورڈ اور انکرپشن سے ہمیشہ اپنی رازداری محفوظ رکھیں۔", ["security", "b1"]),
+    ("unit_9", "u9_s3", "Our team achieved every major milestone before the deadline.", "ہماری ٹیم نے آخری تاریخ سے پہلے ہر اہم سنگ میل حاصل کر لیا۔", ["projects", "b1"]),
+    ("unit_9", "u9_s4", "Let us collaborate in the shared spreadsheet this afternoon.", "آئیے آج سہ پہر مشترکہ اسپریڈشیٹ میں مل کر کام کریں۔", ["productivity", "b1"]),
+    ("unit_9", "u9_s5", "Thank you for sharing helpful feedback on our software.", "ہمارے سافٹ ویئر پر مفید رائے دینے کا شکریہ۔", ["support", "b1"]),
+    ("unit_10", "u10_s1", "Every captivating story builds gentle suspense before its climax.", "ہر دلچسپ کہانی عروج سے پہلے ہلکا تجسس پیدا کرتی ہے۔", ["storytelling", "b2"]),
+    ("unit_10", "u10_s2", "True diplomacy listens to every counterargument with empathy.", "سچی حکمت عملی ہر جوابی دلیل کو ہمدردی سے سنتی ہے۔", ["debate", "b2"]),
+    ("unit_10", "u10_s3", "Support your thesis statement with verified evidence and clarity.", "مصدقہ ثبوت اور وضاحت کے ساتھ اپنے مرکزی نکتے کی تائید کریں۔", ["writing", "b2"]),
+    ("unit_10", "u10_s4", "Learning common English idioms reveals deep cultural heritage.", "عام انگریزی محاورے سیکھنا گہرے ثقافتی ورثے کو آشکار کرتا ہے۔", ["culture", "b2"]),
+    ("unit_10", "u10_s5", "Speak with calm composure and poise in every interview.", "ہر انٹرویو میں پرسکون اعتماد اور وقار کے ساتھ بات کریں۔", ["leadership", "b2"]),
 ]
 
 
@@ -1765,6 +2001,26 @@ def _generate_templated_sentences() -> list[tuple[str, str, str, str, list[str]]
         ("unit_6", "u6_s3", "present", "پیش کر", "concise summaries with confidence", "مختصر خلاصے اعتماد کے ساتھ", ["presentations"]),
         ("unit_6", "u6_s4", "practice", "مشق کر", "natural English idioms daily", "قدرتی انگریزی محاوروں کی روزانہ", ["idioms"]),
         ("unit_6", "u6_s5", "encourage", "حوصلہ افزائی کر", "honest dialogue across teams", "ٹیموں کے درمیان دیانتدار گفتگو کی", ["diplomacy"]),
+        ("unit_7", "u7_s1", "buy", "خرید", "fresh groceries from the local shop", "مقامی دکان سے تازہ سودا", ["market"]),
+        ("unit_7", "u7_s2", "enjoy", "لطف اٹھا", "spicy street food with friends", "دوستوں کے ساتھ مزیدار کھانوں کا", ["food"]),
+        ("unit_7", "u7_s3", "visit", "جا", "the neighborhood tailor before Eid", "عید سے پہلے محلے کے درزی کے پاس", ["clothing"]),
+        ("unit_7", "u7_s4", "collect", "وصول کر", "every printed receipt carefully", "ہر پرنٹ شدہ رسید غور سے", ["payments"]),
+        ("unit_7", "u7_s5", "compare", "موازنہ کر", "wholesale market discounts fairly", "تھوک بازار کی رعایتوں کا مناسب انداز میں", ["bargaining"]),
+        ("unit_8", "u8_s1", "visit", "جا", "the trusted neighborhood pharmacy", "قابل اعتماد محلے کے دواخانے", ["pharmacy"]),
+        ("unit_8", "u8_s2", "keep", "رکھ", "a clean first aid box ready", "ایک صاف ابتدائی طبی امداد کا ڈبہ تیار", ["emergency"]),
+        ("unit_8", "u8_s3", "call", "بلا", "a reliable plumber right away", "فوراً ایک قابل اعتماد پلمبر کو", ["home"]),
+        ("unit_8", "u8_s4", "check", "دیکھ", "the evening monsoon forecast closely", "شام کے مانسون موسم کی پیشگوئی کو غور سے", ["weather"]),
+        ("unit_8", "u8_s5", "welcome", "خوش آمدید کہ", "beloved guests with warm hospitality", "پیارے مہمانوں کو گرمجوشی سے", ["hosting"]),
+        ("unit_9", "u9_s1", "check", "جانچ", "our microphone and webcam before calls", "کال سے پہلے اپنا مائیکروفون اور ویب کیم", ["remote"]),
+        ("unit_9", "u9_s2", "create", "بنا", "strong backups of important folders", "اہم فولڈرز کا مضبوط بیک اپ", ["security"]),
+        ("unit_9", "u9_s3", "finish", "مکمل کر", "important software milestones early", "اہم سافٹ ویئر مراحل جلدی", ["projects"]),
+        ("unit_9", "u9_s4", "share", "شیئر کر", "helpful project summaries clearly", "مفید پروجیکٹ خلاصے واضح طور پر", ["productivity"]),
+        ("unit_9", "u9_s5", "verify", "تصدیق کر", "polite client feedback promptly", "شائستہ کلائنٹ رائے کی بروقت", ["support"]),
+        ("unit_10", "u10_s1", "craft", "ترتیب دے", "captivating stories with vivid details", "جاندار تفصیلات کے ساتھ دلچسپ کہانیاں", ["storytelling"]),
+        ("unit_10", "u10_s2", "listen to", "سن", "every counterargument with empathy", "ہر جوابی دلیل کو ہمدردی سے", ["debate"]),
+        ("unit_10", "u10_s3", "summarize", "خلاصہ کر", "verified evidence cleanly in essays", "مصدقہ ثبوت کا مضامین میں صاف", ["writing"]),
+        ("unit_10", "u10_s4", "explore", "دریافت کر", "cultural traditions with genuine respect", "ثقافتی روایات کو سچے احترام کے ساتھ", ["culture"]),
+        ("unit_10", "u10_s5", "demonstrate", "دکھا", "calm leadership and clear poise", "پرسکون قیادت اور واضح وقار", ["leadership"]),
     ]
     time_mods = [
         ("every day", "روزانہ"),
@@ -1796,13 +2052,27 @@ def _generate_templated_sentences() -> list[tuple[str, str, str, str, list[str]]
 def build_sentences(
     vocab_items: list[dict[str, Any]] | None = None,
     *,
-    target_count: int = 2500,
+    target_count: int = 2800,
 ) -> list[dict[str, Any]]:
-    """Build exactly ``target_count`` deduplicated English-Urdu sentences (3-12 words)."""
+    """Build exactly ``target_count`` deduplicated multilingual sentences (3-12 words)."""
     vocab = vocab_items if vocab_items is not None else build_vocab_items()
+    cache_path = Path(__file__).resolve().parent / "multilang_cache.json"
+    sent_cache: dict[str, dict[str, str]] = (
+        json.loads(cache_path.read_text(encoding="utf-8")).get("sentences", {})
+        if cache_path.exists()
+        else {}
+    )
     unit_cefr = {u["id"]: u["cefr"] for u in UNITS}
 
     raw_entries: list[dict[str, Any]] = []
+
+    def make_translations(en_text: str, ur_text: str) -> dict[str, str]:
+        tr: dict[str, str] = {"ur": ur_text}
+        if en_text in sent_cache:
+            for lc, val in sent_cache[en_text].items():
+                if lc not in tr and val:
+                    tr[lc] = val
+        return tr
 
     # 1. Start with curated handcrafted anchor sentences
     for unit_id, skill_id, en, ur, tags in CURATED_ANCHOR_SENTENCES:
@@ -1812,7 +2082,7 @@ def build_sentences(
                 "unit_id": unit_id,
                 "skill_id": skill_id,
                 "english": en,
-                "translations": {"ur": ur},
+                "translations": make_translations(en, ur),
                 "cefr": cefr,
                 "difficulty": cefr_to_difficulty(cefr),
                 "audio_hint": "slow" if cefr == "A1" else "normal",
@@ -1828,7 +2098,7 @@ def build_sentences(
                 "unit_id": unit_id,
                 "skill_id": skill_id,
                 "english": en,
-                "translations": {"ur": ur},
+                "translations": make_translations(en, ur),
                 "cefr": cefr,
                 "difficulty": cefr_to_difficulty(cefr),
                 "audio_hint": "slow" if cefr == "A1" else "normal",
@@ -1846,12 +2116,13 @@ def build_sentences(
         skills = unit_skill_map[unit_id]
         skill_id = skills[idx % len(skills)]
         cefr = item["cefr"]
+        ex_en = item["example_en"]
         raw_entries.append(
             {
                 "unit_id": unit_id,
                 "skill_id": skill_id,
-                "english": item["example_en"],
-                "translations": {"ur": item["example_ur"]},
+                "english": ex_en,
+                "translations": make_translations(ex_en, item["example_ur"]),
                 "cefr": cefr,
                 "difficulty": cefr_to_difficulty(cefr),
                 "audio_hint": "slow" if cefr == "A1" else "normal",

@@ -408,7 +408,7 @@ void main() {
         final seedResult = await tester.runAsync(
           () => ContentSeedService(db).seedFromBundle(bundle: bundle),
         );
-        expect(seedResult!.lessonsCount, 180);
+        expect(seedResult!.lessonsCount, 300);
 
         await tester.runAsync(() async {
           await db.profileDao.upsertProfile(
@@ -488,7 +488,7 @@ void main() {
 
         await _pumpUntilFound(tester, find.textContaining('ready offline'));
         expect(
-          find.text('1,200 words • 2,500 sentences ready offline'),
+          find.text('1,400 words • 2,800 sentences ready offline'),
           findsOneWidget,
         );
 

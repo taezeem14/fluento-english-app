@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
+### Added
+- Rounded Duolingo-inspired typography: bundled static-weight `Fredoka` display headings paired with static-weight `Nunito` body text plus bundled `NotoSansArabic`, `NotoSansDevanagari`, `NotoSansBengali`, and `NotoNastaliqUrdu`.
+- Natural Neural TTS (`HybridNeuralTtsService` + `EdgeAndCloudTtsClient`) combining Microsoft Edge Neural voices + Cloud MP3 synthesis + offline disk MP3 caching (`tts_cache`) + smart system-voice `FlutterTts` fallback and Settings voice selector (`Emma`, `Andrew`, `Aria`, `Sonia`).
+- Expanded multi-language curriculum to **10 Units / 50 Skills / 300 Lessons / 2,100 Exercises / 1,400 Vocab / 2,800 Sentences** with full 5-language (`ur`, `hi`, `ar`, `ps`, `bn`) native exercise prompts, options, word banks, flashcards, pairs, dialogues, and hints.
+- Live Hybrid API Lesson Generator (`HybridLessonGeneratorRepository` + `OnlineLessonCreatorSheet`) fetching topics via Datamuse, Free Dictionary, Google Translate, and MyMemory APIs and saving complete interactive lessons permanently to local SQLite for offline replay.
+
+### Fixed
+- UI alignment and spacing polish across Home Status Bar, Unit Headers, bottom Navigation Bar, Onboarding, Practice Hub, and Lesson Player responsive width framing, plus fixing hardcoded Urdu labels when Hindi, Arabic, Pashto, or Bengali is selected.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

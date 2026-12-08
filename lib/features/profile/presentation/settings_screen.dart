@@ -57,6 +57,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final sound = settings['sound_enabled'];
     final haptics = settings['haptics_enabled'];
     final ttsRate = double.tryParse(settings['tts_rate'] ?? '');
+    final edgeTts = settings['edge_tts_enabled'];
+    final ttsVoiceId = settings['tts_voice_id'];
     if (sound != null) {
       ref.read(soundEnabledProvider.notifier).state = sound != 'false';
     }
@@ -65,6 +67,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     if (ttsRate != null) {
       ref.read(ttsRateProvider.notifier).state = ttsRate.clamp(0.25, 1.0);
+    }
+    if (edgeTts != null) {
+      ref.read(edgeTtsEnabledProvider.notifier).state = edgeTts != 'false';
+    }
+    if (ttsVoiceId != null && ttsVoiceId.isNotEmpty) {
+      ref.read(ttsVoiceIdProvider.notifier).state = ttsVoiceId;
     }
 
     if (!mounted) {
@@ -289,6 +297,48 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   value: reduceMotion,
                   onChanged: (v) => unawaited(actions.setReduceMotion(v)),
                 ),
+                SwitchListTile.adaptive(
+                  key: const Key('settings_neural_tts_switch'),
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Natural Neural Voice (Edge / Cloud)'),
+                  subtitle: const Text(
+                    'Caches crystal-clear MP3 voices offline with automatic '
+                    'device fallback.',
+                  ),
+                  value: ref.watch(edgeTtsEnabledProvider),
+                  onChanged: (v) {
+                    ref.read(edgeTtsEnabledProvider.notifier).state = v;
+                    unawaited(profileDao.setSetting('edge_tts_enabled', '$v'));
+                  },
+                ),
+                if (ref.watch(edgeTtsEnabledProvider)) ...<Widget>[
+                  const SizedBox(height: AppSpacing.xs),
+                  DropdownButtonFormField<String>(
+                    key: const Key('settings_tts_voice_dropdown'),
+                    initialValue: FluentoTtsVoice.fromVoiceId(
+                      ref.watch(ttsVoiceIdProvider),
+                    ).voiceId,
+                    decoration: const InputDecoration(
+                      labelText: 'English Neural Voice',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: <DropdownMenuItem<String>>[
+                      for (final voice in FluentoTtsVoice.values)
+                        DropdownMenuItem<String>(
+                          value: voice.voiceId,
+                          child: Text(voice.label),
+                        ),
+                    ],
+                    onChanged: (voiceId) {
+                      if (voiceId != null) {
+                        ref.read(ttsVoiceIdProvider.notifier).state = voiceId;
+                        unawaited(
+                          profileDao.setSetting('tts_voice_id', voiceId),
+                        );
+                      }
+                    },
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: <Widget>[

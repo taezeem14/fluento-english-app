@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fluento/core/database/app_database.dart';
@@ -7,6 +8,8 @@ import 'package:fluento/core/utils/l10n_map.dart';
 import 'package:fluento/design_system/design_system.dart';
 import 'package:fluento/features/gamification/domain/hearts_engine.dart';
 import 'package:fluento/features/gamification/domain/streak_engine.dart';
+import 'package:fluento/features/lesson/data/hybrid_lesson_generator.dart';
+import 'package:fluento/features/lesson/presentation/online_lesson_creator_sheet.dart';
 import 'package:fluento/features/profile/presentation/profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -147,6 +150,8 @@ class HomePathScreen extends ConsumerWidget {
               onHeartsTap: () => context.push(AppRoutes.streakHearts),
               onTutorTap: () => context.push(AppRoutes.tutor),
               onTranslatorTap: () => context.push(AppRoutes.translator),
+              onAddTopicTap: () =>
+                  unawaited(showOnlineLessonCreatorSheet(context)),
             ),
             Divider(height: 1, thickness: 1.5, color: palette.border),
             Expanded(
@@ -264,9 +269,13 @@ class HomePathScreen extends ConsumerWidget {
         } else if (allCompleted) {
           nodeState = LessonNodeState.completed;
           unitHasUnlockedNode = true;
-        } else if (!activeFrontierAssigned || hasExplicitAvailable) {
+        } else if (!activeFrontierAssigned ||
+            hasExplicitAvailable ||
+            unit.id == HybridLessonGeneratorRepository.customUnitId) {
           nodeState = LessonNodeState.active;
-          activeFrontierAssigned = true;
+          if (unit.id != HybridLessonGeneratorRepository.customUnitId) {
+            activeFrontierAssigned = true;
+          }
           unitHasUnlockedNode = true;
         } else {
           nodeState = LessonNodeState.locked;
@@ -294,7 +303,10 @@ class HomePathScreen extends ConsumerWidget {
         _UnitPathModel(
           unit: unit,
           nodes: nodes,
-          isFullyLocked: !unitHasUnlockedNode && unit.orderIndex > 0,
+          isFullyLocked:
+              !unitHasUnlockedNode &&
+              unit.orderIndex > 0 &&
+              unit.id != HybridLessonGeneratorRepository.customUnitId,
           hasActiveNode: nodes.any((n) => n.state == LessonNodeState.active),
         ),
       );
@@ -306,7 +318,32 @@ class HomePathScreen extends ConsumerWidget {
     return CustomScrollView(
       key: const Key('home_path_scroll_view'),
       slivers: <Widget>[
-        for (final block in unitBlocks) ...<Widget>[
+        for (
+          var unitPos = 0;
+          unitPos < unitBlocks.length;
+          unitPos++
+        ) ...<Widget>[
+          if (unitPos == 1)
+            SliverPadding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.md,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: _OnlineLessonLauncherBanner(
+                      nativeLang: nativeLang,
+                      onTap: () =>
+                          unawaited(showOnlineLessonCreatorSheet(context)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           SliverPadding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpacing.md,
@@ -315,13 +352,18 @@ class HomePathScreen extends ConsumerWidget {
               AppSpacing.sm,
             ),
             sliver: SliverToBoxAdapter(
-              child: _buildUnitHeaderSection(
-                context: context,
-                block: block,
-                uiLang: uiLang,
-                nativeLang: nativeLang,
-                todayXp: todayXp,
-                dailyGoal: dailyGoal,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: _buildUnitHeaderSection(
+                    context: context,
+                    block: unitBlocks[unitPos],
+                    uiLang: uiLang,
+                    nativeLang: nativeLang,
+                    todayXp: todayXp,
+                    dailyGoal: dailyGoal,
+                  ),
+                ),
               ),
             ),
           ),
@@ -331,44 +373,50 @@ class HomePathScreen extends ConsumerWidget {
             ),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate((context, index) {
+                final block = unitBlocks[unitPos];
                 final node = block.nodes[index];
                 final accent = L10nMap.parseHexColor(block.unit.accentColorHex);
                 final accentDark = L10nMap.darkenColor(accent);
                 final waveX = math.sin(index * 1.15) * 64.0;
                 final signedX = isRtl ? -waveX : waveX;
 
-                return Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    vertical: AppSpacing.sm,
-                  ),
-                  child: Center(
-                    child: Transform.translate(
-                      offset: Offset(signedX, 0),
-                      child: _WindingSkillNodeTile(
-                        node: node,
-                        title: L10nMap.resolve(
-                          node.skill.titleJson,
-                          uiLang,
-                          fallback: node.skill.id,
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: Center(
+                        child: Transform.translate(
+                          offset: Offset(signedX, 0),
+                          child: _WindingSkillNodeTile(
+                            node: node,
+                            title: L10nMap.resolve(
+                              node.skill.titleJson,
+                              uiLang,
+                              fallback: node.skill.id,
+                            ),
+                            icon: _iconForSkill(node.skill.iconName),
+                            accentColor: accent,
+                            accentDarkColor: accentDark,
+                            onOpenLesson: (lessonId) =>
+                                context.push(AppRoutes.lesson(lessonId)),
+                            onLockedTap: () {
+                              FluentoToast.show(
+                                context,
+                                message:
+                                    'Complete earlier lessons or tap Jump Ahead '
+                                    'to unlock!',
+                              );
+                            },
+                          ),
                         ),
-                        icon: _iconForSkill(node.skill.iconName),
-                        accentColor: accent,
-                        accentDarkColor: accentDark,
-                        onOpenLesson: (lessonId) =>
-                            context.push(AppRoutes.lesson(lessonId)),
-                        onLockedTap: () {
-                          FluentoToast.show(
-                            context,
-                            message:
-                                'Complete earlier lessons or tap Jump Ahead '
-                                'to unlock!',
-                          );
-                        },
                       ),
                     ),
                   ),
                 );
-              }, childCount: block.nodes.length),
+              }, childCount: unitBlocks[unitPos].nodes.length),
             ),
           ),
         ],
@@ -388,13 +436,18 @@ class HomePathScreen extends ConsumerWidget {
     final unit = block.unit;
     final accent = L10nMap.parseHexColor(unit.accentColorHex);
     final accentDark = L10nMap.darkenColor(accent);
+    final isCustomOnline =
+        unit.id == HybridLessonGeneratorRepository.customUnitId;
+    final badgeText = isCustomOnline
+        ? 'ONLINE + SAVED • ${unit.cefr}'
+        : 'UNIT ${unit.orderIndex + 1} • ${unit.cefr}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         UnitHeader(
           key: Key('unit_header_${unit.id}'),
-          unitBadge: 'UNIT ${unit.orderIndex + 1} • ${unit.cefr}',
+          unitBadge: badgeText,
           title: L10nMap.resolve(
             unit.titleJson,
             uiLang,
@@ -405,7 +458,7 @@ class HomePathScreen extends ConsumerWidget {
           accentDarkColor: accentDark,
           onGuidebookTap: () => context.push(AppRoutes.guidebook(unit.id)),
         ),
-        if (block.hasActiveNode) ...<Widget>[
+        if (block.hasActiveNode && !isCustomOnline) ...<Widget>[
           const SizedBox(height: AppSpacing.sm),
           _BoltContextualTipCard(
             unitIndex: unit.orderIndex,
@@ -559,6 +612,7 @@ class _HomeStatusBar extends StatelessWidget {
     required this.onHeartsTap,
     required this.onTutorTap,
     required this.onTranslatorTap,
+    required this.onAddTopicTap,
   });
 
   final Profile? profile;
@@ -573,6 +627,7 @@ class _HomeStatusBar extends StatelessWidget {
   final VoidCallback onHeartsTap;
   final VoidCallback onTutorTap;
   final VoidCallback onTranslatorTap;
+  final VoidCallback onAddTopicTap;
 
   @override
   Widget build(BuildContext context) {
@@ -582,104 +637,211 @@ class _HomeStatusBar extends StatelessWidget {
     final cefr = profile?.levelCefr ?? 'A1';
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.sm,
-        AppSpacing.xs,
-        AppSpacing.xs,
-        AppSpacing.xs,
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: <Widget>[
-            Semantics(
-              button: true,
-              label: 'Switch learner profile: $profileName ($cefr)',
-              child: InkWell(
-                key: const Key('home_profile_switcher_pill'),
-                onTap: onProfileTap,
-                borderRadius: AppRadii.pillAll,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    borderRadius: AppRadii.pillAll,
-                    border: Border.all(color: palette.border, width: 1.5),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      AppSpacing.xs,
-                      AppSpacing.xxs,
-                      AppSpacing.xs,
-                      AppSpacing.xxs,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Row(
+            children: <Widget>[
+              Semantics(
+                button: true,
+                label: 'Switch learner profile: $profileName ($cefr)',
+                child: InkWell(
+                  key: const Key('home_profile_switcher_pill'),
+                  onTap: onProfileTap,
+                  borderRadius: AppRadii.pillAll,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      borderRadius: AppRadii.pillAll,
+                      border: Border.all(color: palette.border, width: 1.5),
                     ),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        AppSpacing.xs,
+                        AppSpacing.xxs + 1,
+                        AppSpacing.xs,
+                        AppSpacing.xxs + 1,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          CircleAvatar(
+                            radius: 13,
+                            backgroundColor: palette.primary,
+                            child: Text(
+                              profileName.isNotEmpty
+                                  ? profileName[0].toUpperCase()
+                                  : 'L',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xxs + 2),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 72),
+                            child: Text(
+                              profileName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: palette.textStrong,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 18,
+                            color: palette.muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        CircleAvatar(
-                          radius: 14,
-                          backgroundColor: palette.primary,
-                          child: Text(
-                            profileName.isNotEmpty
-                                ? profileName[0].toUpperCase()
-                                : 'L',
-                            style: textTheme.labelSmall?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.xxs + 2),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 88),
-                          child: Text(
-                            profileName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.labelMedium?.copyWith(
-                              color: palette.textStrong,
-                            ),
-                          ),
+                        StreakFlame(
+                          days: streakDays,
+                          isActiveToday: isStreakActiveToday,
+                          onTap: onStreakTap,
                         ),
                         const SizedBox(width: 2),
-                        Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 18,
-                          color: palette.muted,
+                        GemCounter(gems: gems, onTap: onGemsTap),
+                        const SizedBox(width: 2),
+                        HeartCounter(
+                          hearts: hearts.hearts,
+                          maxHearts: hearts.maxHearts,
+                          isUnlimited: hearts.isUnlimited,
+                          regenCountdown: regenCountdown,
+                          onTap: onHeartsTap,
+                        ),
+                        IconButton(
+                          key: const Key('home_ai_tutor_button'),
+                          tooltip: 'AI Tutor',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: onTutorTap,
+                          icon: Icon(
+                            Icons.smart_toy_rounded,
+                            color: palette.primary,
+                          ),
+                        ),
+                        IconButton(
+                          key: const Key('home_translator_button'),
+                          tooltip: 'Translator',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: onTranslatorTap,
+                          icon: Icon(
+                            Icons.translate_rounded,
+                            color: palette.purpleDark,
+                          ),
+                        ),
+                        IconButton(
+                          key: const Key('home_add_online_topic_button'),
+                          tooltip: 'Create Online Topic Lesson',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: onAddTopicTap,
+                          icon: Icon(
+                            Icons.add_circle_outline_rounded,
+                            color: palette.purple,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            StreakFlame(
-              days: streakDays,
-              isActiveToday: isStreakActiveToday,
-              onTap: onStreakTap,
-            ),
-            GemCounter(gems: gems, onTap: onGemsTap),
-            HeartCounter(
-              hearts: hearts.hearts,
-              maxHearts: hearts.maxHearts,
-              isUnlimited: hearts.isUnlimited,
-              regenCountdown: regenCountdown,
-              onTap: onHeartsTap,
-            ),
-            IconButton(
-              key: const Key('home_ai_tutor_button'),
-              tooltip: 'AI Tutor',
-              onPressed: onTutorTap,
-              icon: Icon(Icons.smart_toy_rounded, color: palette.primary),
-            ),
-            IconButton(
-              key: const Key('home_translator_button'),
-              tooltip: 'Translator',
-              onPressed: onTranslatorTap,
-              icon: Icon(Icons.translate_rounded, color: palette.purpleDark),
-            ),
-          ],
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _OnlineLessonLauncherBanner extends StatelessWidget {
+  const _OnlineLessonLauncherBanner({
+    required this.nativeLang,
+    required this.onTap,
+  });
+
+  final String nativeLang;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.fluentoPalette;
+    final textTheme = Theme.of(context).textTheme;
+    final lang = SupportedLanguage.fromCode(
+      nativeLang == 'en' ? 'ur' : nativeLang,
+    );
+
+    return ExerciseCard(
+      key: const Key('home_online_lesson_banner'),
+      backgroundColor: palette.purple.withValues(alpha: 0.08),
+      borderColor: palette.purple.withValues(alpha: 0.5),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm + 2,
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: palette.purple.withValues(alpha: 0.16),
+              borderRadius: AppRadii.mdAll,
+            ),
+            child: Icon(Icons.auto_awesome_rounded, color: palette.purpleDark),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Need more ${lang.englishName} -> English lessons?',
+                  style: textTheme.titleSmall?.copyWith(
+                    color: palette.textStrong,
+                  ),
+                ),
+                Text(
+                  'Fetch custom topic lessons online & keep them saved offline.',
+                  style: textTheme.bodySmall?.copyWith(color: palette.muted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          ChunkyButton(
+            key: const Key('home_create_online_lesson_button'),
+            label: 'ADD TOPIC',
+            variant: ChunkyButtonVariant.secondary,
+            isFullWidth: false,
+            minHeight: 48,
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            onPressed: onTap,
+          ),
+        ],
       ),
     );
   }
@@ -698,6 +860,35 @@ class _BoltContextualTipCard extends StatelessWidget {
   final int todayXp;
   final int dailyGoal;
 
+  static const Map<String, List<String>> _localizedTips =
+      <String, List<String>>{
+        'ur': <String>[
+          'اپنی روزانہ مشق شروع کرنے کے لیے نیچے چمکتے ہوئے سبق پر ٹیپ کریں!',
+          'اردو گرامر نوٹس اور الفاظ کے لیے کسی بھی وقت گائیڈ بک کھولیں۔',
+          'روزانہ تھوڑی سی مشق آپ کو روانی سے انگریزی بولنا سکھا دے گی!',
+        ],
+        'hi': <String>[
+          'अपनी दैनिक स्ट्रीक शुरू करने के लिए नीचे चमकते पाठ पर टैप करें!',
+          'व्याकरण और शब्दों के लिए कभी भी यूनिट गाइडबुक खोलें।',
+          'रोज़ थोड़ा अभ्यास आपको धाराप्रवाह अंग्रेज़ी सिखा देगा!',
+        ],
+        'ar': <String>[
+          'اضغط على الدرس المتوهج أدناه لبدء سلسلتك اليومية!',
+          'افتح دليل الوحدة في أي وقت لمراجعة القواعد والمفردات.',
+          'الممارسة اليومية القصيرة تصنع طلاقة حقيقية!',
+        ],
+        'ps': <String>[
+          'د خپل ورځني تمرین پیلولو لپاره لاندې ځلیدونکي درس باندې کلیک وکړئ!',
+          'د ګرامر او لغتونو لپاره هر وخت لارښود کتاب خلاص کړئ.',
+          'لنډ ورځنی تمرین دوامداره رواني رامنځته کوي!',
+        ],
+        'bn': <String>[
+          'আপনার দৈনিক স্ট্রিক শুরু করতে নিচের উজ্জ্বল পাঠে ট্যাপ করুন!',
+          'ব্যাকরণ ও শব্দের জন্য যেকোনো সময় ইউনিট গাইডবুক দেখুন।',
+          'প্রতিদিনের ছোট অনুশীলনই সাবলীল ইংরেজি গড়ে তোলে!',
+        ],
+      };
+
   @override
   Widget build(BuildContext context) {
     final palette = context.fluentoPalette;
@@ -705,21 +896,15 @@ class _BoltContextualTipCard extends StatelessWidget {
     final goalProgress = dailyGoal > 0
         ? (todayXp / dailyGoal).clamp(0.0, 1.0)
         : 0.0;
-    const tips = <(String, String)>[
-      (
-        'Tap the glowing node below to start your daily English streak!',
-        'اپنی روزانہ مشق شروع کرنے کے لیے نیچے چمکتے ہوئے سبق پر ٹیپ کریں!',
-      ),
-      (
-        'Check the Unit Guidebook anytime for Urdu grammar notes and vocab.',
-        'اردو گرامر نوٹس اور الفاظ کے لیے کسی بھی وقت گائیڈ بک کھولیں۔',
-      ),
-      (
-        'Short daily sessions build lasting fluency — keep going!',
-        'روزانہ تھوڑی سی مشق آپ کو روانی سے انگریزی بولنا سکھا دے گی!',
-      ),
+    const tipsEn = <String>[
+      'Tap the glowing node below to start your daily English streak!',
+      'Check the Unit Guidebook anytime for grammar notes and vocab.',
+      'Short daily sessions build lasting fluency — keep going!',
     ];
-    final tip = tips[unitIndex % tips.length];
+    final idx = unitIndex % tipsEn.length;
+    final normNative = SupportedLanguage.normalizeCode(nativeLang);
+    final nativeTipList = _localizedTips[normNative];
+    final nativeTip = nativeTipList != null ? nativeTipList[idx] : '';
 
     return ExerciseCard(
       backgroundColor: palette.surface,
@@ -732,14 +917,14 @@ class _BoltContextualTipCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(tip.$1, style: textTheme.bodyMedium),
-                if (nativeLang != 'en') ...<Widget>[
+                Text(tipsEn[idx], style: textTheme.bodyMedium),
+                if (nativeLang != 'en' && nativeTip.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 2),
                   BidiText(
-                    tip.$2,
-                    languageCode: 'ur',
+                    nativeTip,
+                    languageCode: normNative,
                     style: AppTypography.forLanguage(
-                      'ur',
+                      normNative,
                       fontSize: 13,
                       color: palette.muted,
                     ),

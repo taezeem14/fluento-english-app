@@ -76,7 +76,12 @@ class _FillBlankExerciseState extends State<FillBlankExercise> {
     final palette = context.fluentoPalette;
     final textTheme = Theme.of(context).textTheme;
     final template = widget.item.readString('sentence_template');
-    final translationUr = widget.item.readString('translation_ur');
+    final translationUr = widget.item.resolvePayloadText(
+      'translation_ur',
+      widget.nativeLanguageCode,
+      mapKey: 'translations',
+      suffixBaseKey: 'translation',
+    );
     final allowTyping = widget.item.readBool('allow_typing', fallback: true);
     final activeWord = _isTypingMode
         ? _typingController.text.trim()

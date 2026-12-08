@@ -303,7 +303,7 @@ void main() {
       final sfx = container.read(sfxServiceProvider);
       final speech = container.read(speechServiceProvider);
 
-      expect(tts, isA<FlutterTtsService>());
+      expect(tts, isA<HybridNeuralTtsService>());
       expect(sfx, isA<AudioPlayersSfxService>());
       expect(speech, isA<DeviceSpeechService>());
 
@@ -363,4 +363,113 @@ void main() {
       expect(recognized, 'water');
     });
   });
+
+  group('EdgeAndCloudTtsClient & HybridNeuralTtsService', () {
+    test(
+      'maps languages to curated Edge neural voices and computes Sec-MS-GEC',
+      () {
+        expect(
+          EdgeAndCloudTtsClient.voiceForLanguage('ur-PK'),
+          'ur-PK-UzmaNeural',
+        );
+        expect(
+          EdgeAndCloudTtsClient.voiceForLanguage('hi-IN'),
+          'hi-IN-SwaraNeural',
+        );
+        expect(
+          EdgeAndCloudTtsClient.voiceForLanguage('ar-SA'),
+          'ar-SA-ZariyahNeural',
+        );
+        expect(
+          EdgeAndCloudTtsClient.voiceForLanguage('ps-AF'),
+          'ps-AF-LatifaNeural',
+        );
+        expect(
+          EdgeAndCloudTtsClient.voiceForLanguage('bn-BD'),
+          'bn-BD-NabanitaNeural',
+        );
+        expect(
+          EdgeAndCloudTtsClient.voiceForLanguage('en-GB'),
+          'en-GB-SoniaNeural',
+        );
+
+        final token = EdgeAndCloudTtsClient.generateSecMsGec(
+          utcNow: DateTime.utc(2026, 12, 8, 12),
+        );
+        expect(token, hasLength(64));
+        expect(token, matches(RegExp(r'^[0-9A-F]{64}$')));
+      },
+    );
+
+    test(
+      'caches synthesized MP3 offline and falls back to device TTS when unavailable',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp(
+          'fluento_tts_test_',
+        );
+        addTearDown(() async {
+          if (tempDir.existsSync()) {
+            await tempDir.delete(recursive: true);
+          }
+        });
+
+        var synthCalls = 0;
+        final fakeClient = _FakeNeuralTtsClient((text, _, _, _) async {
+          synthCalls++;
+          if (text == 'offline-fail') {
+            return null;
+          }
+          return Uint8List.fromList(List<int>.filled(256, 73));
+        });
+        final fallback = NoopTtsService();
+
+        final service = HybridNeuralTtsService(
+          neuralClient: fakeClient,
+          fallbackTts: fallback,
+          cacheDirResolver: () async => tempDir.path,
+          playerFactory: () =>
+              throw MissingPluginException('No audio plugin in test'),
+        );
+
+        // Prefetch warms MP3 disk cache cleanly without failing on headless tests.
+        await service.prefetch(<String>['Good morning']);
+        expect(synthCalls, 1);
+        expect(await service.cachedClipCount(), 1);
+
+        // Second lookup reuses cached MP3 (synthCalls stays 1) and safely falls back
+        // to fallbackTts when AudioPlayer throws MissingPluginException in test env.
+        await service.speak('Good morning');
+        expect(synthCalls, 1);
+        expect(fallback.spokenTexts, contains('Good morning'));
+
+        // Network failure falls back cleanly without crashing.
+        await service.speak('offline-fail');
+        expect(synthCalls, 2);
+        expect(fallback.spokenTexts, contains('offline-fail'));
+
+        await service.clearCache();
+        expect(await service.cachedClipCount(), 0);
+      },
+    );
+  });
+}
+
+class _FakeNeuralTtsClient implements NeuralTtsClient {
+  _FakeNeuralTtsClient(this._handler);
+
+  final Future<Uint8List?> Function(
+    String text,
+    String languageCode,
+    String voiceId,
+    double rate,
+  )
+  _handler;
+
+  @override
+  Future<Uint8List?> synthesize({
+    required String text,
+    required String languageCode,
+    required String voiceId,
+    required double rate,
+  }) => _handler(text, languageCode, voiceId, rate);
 }

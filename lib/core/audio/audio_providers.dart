@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fluento/core/audio/audio_contracts.dart';
+import 'package:fluento/core/audio/neural_tts_client.dart';
 import 'package:fluento/core/audio/sfx_service_impl.dart';
 import 'package:fluento/core/audio/speech_service_impl.dart';
 import 'package:fluento/core/audio/tts_service_impl.dart';
@@ -16,19 +17,41 @@ final StateProvider<bool> hapticsEnabledProvider = StateProvider<bool>(
   (ref) => true,
 );
 
-/// User preference controlling default offline TTS speech rate (default `0.5`).
+/// User preference controlling default TTS speech rate (default `0.5`).
 final StateProvider<double> ttsRateProvider = StateProvider<double>(
   (ref) => defaultTtsRate,
 );
 
-/// Provides the offline [TtsService], synchronized with [ttsRateProvider].
+/// User preference toggling natural Edge/Cloud Neural TTS + MP3 disk caching
+/// with automatic offline fallback to device speech (default `true`).
+final StateProvider<bool> edgeTtsEnabledProvider = StateProvider<bool>(
+  (ref) => true,
+);
+
+/// Preferred English neural voice identifier from [FluentoTtsVoice].
+final StateProvider<String> ttsVoiceIdProvider = StateProvider<String>(
+  (ref) => FluentoTtsVoice.enEmma.voiceId,
+);
+
+/// Provides the hybrid neural+cached [TtsService], synchronized with
+/// [ttsRateProvider], [edgeTtsEnabledProvider], and [ttsVoiceIdProvider].
 final Provider<TtsService> ttsServiceProvider = Provider<TtsService>((ref) {
-  final service = FlutterTtsService(defaultRate: ref.read(ttsRateProvider));
+  final service = HybridNeuralTtsService(
+    defaultRate: ref.read(ttsRateProvider),
+    neuralEnabled: ref.read(edgeTtsEnabledProvider),
+    preferredVoiceId: ref.read(ttsVoiceIdProvider),
+  );
   ref.listen<double>(ttsRateProvider, (_, nextRate) {
     unawaited(service.setDefaultRate(nextRate));
   });
+  ref.listen<bool>(edgeTtsEnabledProvider, (_, enabled) {
+    service.neuralEnabled = enabled;
+  });
+  ref.listen<String>(ttsVoiceIdProvider, (_, voiceId) {
+    service.preferredVoiceId = voiceId;
+  });
   ref.onDispose(() {
-    unawaited(service.stop());
+    unawaited(service.dispose());
   });
   return service;
 });

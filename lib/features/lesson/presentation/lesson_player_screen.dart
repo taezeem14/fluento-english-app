@@ -32,6 +32,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
   Timer? _elapsedTimer;
   bool _showHint = false;
   int _lastObservedIndex = -1;
+  String? _prefetchedLessonId;
 
   @override
   void initState() {
@@ -139,6 +140,27 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
       _showHint = false;
     }
 
+    if (state.phase == LessonPhase.inProgress &&
+        _prefetchedLessonId != widget.lessonId &&
+        state.exercises.isNotEmpty &&
+        ttsService is HybridNeuralTtsService) {
+      _prefetchedLessonId = widget.lessonId;
+      final audioLines = <String>[
+        for (final ex in state.exercises) ...<String>[
+          if (ex.readString('audio_text').isNotEmpty)
+            ex.readString('audio_text'),
+          if (ex.readString('target_text').isNotEmpty)
+            ex.readString('target_text'),
+          if (ex.readString('word').isNotEmpty) ex.readString('word'),
+          if (ex.readString('example_en').isNotEmpty)
+            ex.readString('example_en'),
+        ],
+      ];
+      if (audioLines.isNotEmpty) {
+        unawaited(ttsService.prefetch(audioLines));
+      }
+    }
+
     if (state.phase == LessonPhase.loading) {
       return Scaffold(
         backgroundColor: palette.background,
@@ -207,74 +229,90 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
                               AppSpacing.md,
                               AppSpacing.lg,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                _BoltMicroReactionRow(
-                                  state: state,
-                                  hintAvailable:
-                                      currentExercise.resolveHint(nativeLang) !=
-                                      null,
-                                  showHint: _showHint,
-                                  onToggleHint: () {
-                                    setState(() => _showHint = !_showHint);
-                                  },
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 680,
                                 ),
-                                if (!state.canReportIssue) ...<Widget>[
-                                  const SizedBox(height: AppSpacing.xs),
-                                  ExerciseCard(
-                                    key: const Key('issue_reported_banner'),
-                                    backgroundColor: palette.successTint,
-                                    borderColor: palette.success,
-                                    padding: const EdgeInsetsDirectional.all(
-                                      AppSpacing.xs,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: <Widget>[
+                                    _BoltMicroReactionRow(
+                                      state: state,
+                                      hintAvailable:
+                                          currentExercise.resolveHint(
+                                            nativeLang,
+                                          ) !=
+                                          null,
+                                      showHint: _showHint,
+                                      onToggleHint: () {
+                                        setState(() => _showHint = !_showHint);
+                                      },
                                     ),
-                                    child: Text(
-                                      'Issue saved locally. Thank you for helping improve Fluento!',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelMedium
-                                          ?.copyWith(
-                                            color: palette.successDark,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                                if (_showHint &&
-                                    currentExercise.resolveHint(nativeLang) !=
-                                        null) ...<Widget>[
-                                  const SizedBox(height: AppSpacing.xs),
-                                  ExerciseCard(
-                                    key: const Key('lesson_hint_card'),
-                                    backgroundColor: palette.warningTint,
-                                    borderColor: palette.warningDark,
-                                    padding: const EdgeInsetsDirectional.all(
-                                      AppSpacing.sm,
-                                    ),
-                                    child: BidiText(
-                                      currentExercise.resolveHint(nativeLang)!,
-                                      languageCode: nativeLang,
-                                      style: AppTypography.forLanguage(
-                                        nativeLang,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: palette.textStrong,
+                                    if (!state.canReportIssue) ...<Widget>[
+                                      const SizedBox(height: AppSpacing.xs),
+                                      ExerciseCard(
+                                        key: const Key('issue_reported_banner'),
+                                        backgroundColor: palette.successTint,
+                                        borderColor: palette.success,
+                                        padding:
+                                            const EdgeInsetsDirectional.all(
+                                              AppSpacing.xs,
+                                            ),
+                                        child: Text(
+                                          'Issue saved locally. Thank you for helping improve Fluento!',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelMedium
+                                              ?.copyWith(
+                                                color: palette.successDark,
+                                              ),
+                                        ),
                                       ),
+                                    ],
+                                    if (_showHint &&
+                                        currentExercise.resolveHint(
+                                              nativeLang,
+                                            ) !=
+                                            null) ...<Widget>[
+                                      const SizedBox(height: AppSpacing.xs),
+                                      ExerciseCard(
+                                        key: const Key('lesson_hint_card'),
+                                        backgroundColor: palette.warningTint,
+                                        borderColor: palette.warningDark,
+                                        padding:
+                                            const EdgeInsetsDirectional.all(
+                                              AppSpacing.sm,
+                                            ),
+                                        child: BidiText(
+                                          currentExercise.resolveHint(
+                                            nativeLang,
+                                          )!,
+                                          languageCode: nativeLang,
+                                          style: AppTypography.forLanguage(
+                                            nativeLang,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: palette.textStrong,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                    const SizedBox(height: AppSpacing.md),
+                                    ExerciseDispatcher(
+                                      item: currentExercise,
+                                      attemptKey: state.currentIndex,
+                                      nativeLanguageCode: nativeLang,
+                                      enabled:
+                                          state.phase == LessonPhase.inProgress,
+                                      ttsService: ttsService,
+                                      speechService: speechService,
+                                      onChanged: controller.updateDraft,
                                     ),
-                                  ),
-                                ],
-                                const SizedBox(height: AppSpacing.md),
-                                ExerciseDispatcher(
-                                  item: currentExercise,
-                                  attemptKey: state.currentIndex,
-                                  nativeLanguageCode: nativeLang,
-                                  enabled:
-                                      state.phase == LessonPhase.inProgress,
-                                  ttsService: ttsService,
-                                  speechService: speechService,
-                                  onChanged: controller.updateDraft,
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                   ),
@@ -816,7 +854,7 @@ class _LessonCompletedView extends StatelessWidget {
                       if (nativeLanguageCode != 'en') ...<Widget>[
                         const SizedBox(height: AppSpacing.xxs),
                         BidiText(
-                          'شاباش! آپ نے سبق مکمل کر لیا۔',
+                          _praiseFor(nativeLanguageCode),
                           languageCode: nativeLanguageCode,
                           textAlign: TextAlign.center,
                           style: AppTypography.forLanguage(
@@ -938,6 +976,22 @@ class _LessonCompletedView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static String _praiseFor(String langCode) {
+    switch (SupportedLanguage.normalizeCode(langCode)) {
+      case 'hi':
+        return 'शाबाश! आपने पाठ पूरा कर लिया।';
+      case 'ar':
+        return 'أحسنت! لقد أكملت الدرس بنجاح.';
+      case 'ps':
+        return 'شاباس! تاسو درس بشپړ کړ.';
+      case 'bn':
+        return 'দারুণ! আপনি পাঠটি সম্পন্ন করেছেন।';
+      case 'ur':
+      default:
+        return 'شاباش! آپ نے سبق مکمل کر لیا۔';
+    }
   }
 
   static String _formatElapsed(int totalSeconds) {

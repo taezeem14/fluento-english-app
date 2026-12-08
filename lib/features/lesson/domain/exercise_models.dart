@@ -259,6 +259,108 @@ final class LessonExerciseItem extends Equatable {
     return const <Map<String, Object?>>[];
   }
 
+  /// Resolves a localized string inside [payloadMap] checking:
+  /// 1) a nested translation map `[mapKey][langCode]` (e.g. `translations`),
+  /// 2) a flat suffix key `'[baseKey]_<lang>'` (e.g. `translation_hi`),
+  /// 3) the legacy fallback field `[legacyKey]`.
+  String resolvePayloadText(
+    String legacyKey,
+    String langCode, {
+    String? mapKey,
+    String? suffixBaseKey,
+    String fallback = '',
+  }) {
+    final normalized = SupportedLanguage.normalizeCode(langCode);
+    if (mapKey != null) {
+      final rawMap = payloadMap[mapKey];
+      if (rawMap is Map<Object?, Object?>) {
+        final typed = <String, dynamic>{
+          for (final kv in rawMap.entries) kv.key.toString(): kv.value,
+        };
+        final exact = typed[normalized]?.toString().trim() ?? '';
+        if (exact.isNotEmpty) {
+          return exact;
+        }
+      }
+    }
+    final prefix = suffixBaseKey ?? legacyKey;
+    final flat = payloadMap['${prefix}_$normalized']?.toString().trim() ?? '';
+    if (flat.isNotEmpty) {
+      return flat;
+    }
+    if (mapKey != null) {
+      final rawMap = payloadMap[mapKey];
+      if (rawMap is Map<Object?, Object?>) {
+        final resolved = L10nMap.resolveMap(<String, dynamic>{
+          for (final kv in rawMap.entries) kv.key.toString(): kv.value,
+        }, normalized);
+        if (resolved.isNotEmpty) {
+          return resolved;
+        }
+      }
+    }
+    return readString(legacyKey, fallback: fallback);
+  }
+
+  /// Resolves a localized string inside a nested item [map] (such as a dialogue
+  /// turn/option or match-pair entry), checking `[mapKey][langCode]` first,
+  /// then `[suffixBase]_<lang>`, then `[legacyKey]`.
+  static String resolveNestedText(
+    Map<String, Object?> map,
+    String legacyKey,
+    String langCode, {
+    String mapKey = 'translations',
+    String? suffixBase,
+    String fallback = '',
+  }) {
+    final normalized = SupportedLanguage.normalizeCode(langCode);
+    final nested = map[mapKey];
+    if (nested is Map<Object?, Object?>) {
+      final exact = nested[normalized]?.toString().trim() ?? '';
+      if (exact.isNotEmpty) {
+        return exact;
+      }
+    }
+    final base = suffixBase ?? legacyKey;
+    final flat = map['${base}_$normalized']?.toString().trim() ?? '';
+    if (flat.isNotEmpty) {
+      return flat;
+    }
+    if (nested is Map<Object?, Object?>) {
+      final resolved = L10nMap.resolveMap(<String, dynamic>{
+        for (final kv in nested.entries) kv.key.toString(): kv.value,
+      }, normalized);
+      if (resolved.isNotEmpty) {
+        return resolved;
+      }
+    }
+    return (map[legacyKey] ?? fallback).toString();
+  }
+
+  /// Resolves a localized `List<String>` from `[mapKey][langCode]` or falls
+  /// back to `[legacyKey]`.
+  List<String> resolveLocalizedList(
+    String legacyKey,
+    String langCode, {
+    required String mapKey,
+  }) {
+    final normalized = SupportedLanguage.normalizeCode(langCode);
+    final rawMap = payloadMap[mapKey];
+    if (rawMap is Map<Object?, Object?>) {
+      final rawList = rawMap[normalized] ?? rawMap['ur'] ?? rawMap['en'];
+      if (rawList is List<Object?>) {
+        final items = <String>[
+          for (final entry in rawList)
+            if (entry != null && entry.toString().isNotEmpty) entry.toString(),
+        ];
+        if (items.isNotEmpty) {
+          return items;
+        }
+      }
+    }
+    return readStringList(legacyKey);
+  }
+
   /// Returns the language code of the expected solution for proper directionality.
   String expectedAnswerLanguageCode() {
     if (type == ExerciseType.translateToNative) {

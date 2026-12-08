@@ -72,7 +72,12 @@ class _DialogueExerciseState extends State<DialogueExercise> {
     final palette = context.fluentoPalette;
     final textTheme = Theme.of(context).textTheme;
     final contextEn = widget.item.readString('context_en');
-    final contextUr = widget.item.readString('context_ur');
+    final contextUr = widget.item.resolvePayloadText(
+      'context_ur',
+      widget.nativeLanguageCode,
+      mapKey: 'context_translations',
+      suffixBaseKey: 'context',
+    );
     final turns = widget.item.readMapList('turns');
 
     return Column(
@@ -127,7 +132,12 @@ class _DialogueExerciseState extends State<DialogueExercise> {
           _ChatTurnBubble(
             speaker: (turns[i]['speaker'] ?? 'Speaker').toString(),
             textEn: (turns[i]['text_en'] ?? '').toString(),
-            textNative: (turns[i]['text_ur'] ?? '').toString(),
+            textNative: LessonExerciseItem.resolveNestedText(
+              turns[i],
+              'text_ur',
+              widget.nativeLanguageCode,
+              suffixBase: 'text',
+            ),
             nativeLanguageCode: widget.nativeLanguageCode,
             isAlternate: i.isOdd,
             ttsService: widget.ttsService,
@@ -141,9 +151,20 @@ class _DialogueExerciseState extends State<DialogueExercise> {
             keyBadge: '${i + 1}',
             text: (_options[i]['text_en'] ?? _options[i]['text'] ?? '')
                 .toString(),
-            subtitle: (_options[i]['text_ur'] ?? '').toString().isEmpty
+            subtitle:
+                LessonExerciseItem.resolveNestedText(
+                  _options[i],
+                  'text_ur',
+                  widget.nativeLanguageCode,
+                  suffixBase: 'text',
+                ).isEmpty
                 ? null
-                : (_options[i]['text_ur'] ?? '').toString(),
+                : LessonExerciseItem.resolveNestedText(
+                    _options[i],
+                    'text_ur',
+                    widget.nativeLanguageCode,
+                    suffixBase: 'text',
+                  ),
             subtitleLanguageCode: widget.nativeLanguageCode,
             state: _selectedId == (_options[i]['id'] ?? '').toString()
                 ? AnswerOptionState.selected

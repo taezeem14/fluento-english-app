@@ -134,11 +134,11 @@ def test_deterministic_pack_generation(tmp_path: Path) -> None:
 
     assert manifest_a["content_hash"] == manifest_b["content_hash"]
     assert validate_pack(out_a) == []
-    assert manifest_a["stats"]["units"] == 6
-    assert manifest_a["stats"]["skills"] == 30
-    assert manifest_a["stats"]["lessons"] == 180
-    assert manifest_a["stats"]["vocab_items"] == 1200
-    assert manifest_a["stats"]["sentences"] == 2500
+    assert manifest_a["stats"]["units"] == 10
+    assert manifest_a["stats"]["skills"] == 50
+    assert manifest_a["stats"]["lessons"] == 300
+    assert manifest_a["stats"]["vocab_items"] == 1400
+    assert manifest_a["stats"]["sentences"] == 2800
     assert manifest_a["stats"]["roleplays"] == 6
 
 
@@ -149,11 +149,11 @@ def test_bundled_core_pack_meets_all_v1_targets() -> None:
     assert validate_pack(pack_dir) == []
 
     manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["stats"]["units"] == 6
-    assert manifest["stats"]["skills"] == 30
-    assert manifest["stats"]["lessons"] == 180
-    assert manifest["stats"]["vocab_items"] == 1200
-    assert manifest["stats"]["sentences"] == 2500
+    assert manifest["stats"]["units"] == 10
+    assert manifest["stats"]["skills"] == 50
+    assert manifest["stats"]["lessons"] == 300
+    assert manifest["stats"]["vocab_items"] == 1400
+    assert manifest["stats"]["sentences"] == 2800
     assert manifest["stats"]["roleplays"] == 6
 
     # Verify Unit 1 Lessons 1-6 (Skill 1) already expose ALL 12 exercise types
@@ -169,6 +169,6 @@ def test_bundled_core_pack_meets_all_v1_targets() -> None:
         wc = count_english_words(sent["english"])
         assert 3 <= wc <= 12, f"Out-of-bounds word count ({wc}): {sent['english']}"
 
-    # Verify compact total pack size (< 3.5 MB to keep APK under 40 MB)
+    # Verify compact total uncompressed JSON pack size (< 12 MB; compresses < 2 MB in APK)
     total_bytes = sum(p.stat().st_size for p in pack_dir.rglob("*.json"))
-    assert total_bytes < 3_500_000, f"Bundled pack too large: {total_bytes / 1_048_576:.2f} MB"
+    assert total_bytes < 12_000_000, f"Bundled pack too large: {total_bytes / 1_048_576:.2f} MB"
