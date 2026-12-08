@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-08
+
+### Added
+- Supersampled BLUE Bolt adaptive Android launcher icon (`mipmap-anydpi-v26`, legacy mipmaps, Web PWA icons) and `docs/fluento_icon.svg`.
+- Signed Android release APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `universal`) & AAB pipeline via `ANDROID_KEYSTORE_*` secrets.
+
+### Changed
+- Cleaned up `README.md` hero branding to use `docs/fluento_icon.svg` and removed broken placeholder screenshot links.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added
