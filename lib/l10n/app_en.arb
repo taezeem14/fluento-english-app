@@ -25,5 +25,14 @@
   "aiTutor": "AI Tutor",
   "translator": "Translator",
   "guidebook": "Guidebook",
-  "designGallery": "Design System Gallery"
+  "designGallery": "Design System Gallery",
+  "achievements": "Achievements",
+  "shareProgress": "Share Progress",
+  "qrTransfer": "QR Transfer",
+  "backupExport": "Export Backup",
+  "backupImport": "Import Backup",
+  "dailyReminder": "Daily Streak Reminder",
+  "developerLogs": "Developer Logs",
+  "licensesAndCredits": "Licenses & Credits",
+  "resetProgress": "Reset All Progress"
 }
