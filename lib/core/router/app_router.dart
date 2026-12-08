@@ -1,7 +1,9 @@
-import 'dart:async';
-
-import 'package:fluento/core/utils/l10n_map.dart';
 import 'package:fluento/design_system/design_system.dart';
+import 'package:fluento/features/gamification/presentation/achievements_screen.dart';
+import 'package:fluento/features/gamification/presentation/league_screen.dart';
+import 'package:fluento/features/gamification/presentation/quests_screen.dart';
+import 'package:fluento/features/gamification/presentation/shop_screen.dart';
+import 'package:fluento/features/gamification/presentation/streak_hearts_hub_screen.dart';
 import 'package:fluento/features/home/presentation/guidebook_screen.dart';
 import 'package:fluento/features/home/presentation/home_path_screen.dart';
 import 'package:fluento/features/home/presentation/jump_ahead_screen.dart';
@@ -10,7 +12,17 @@ import 'package:fluento/features/lesson/presentation/lesson_player_screen.dart';
 import 'package:fluento/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:fluento/features/onboarding/presentation/placement_test_screen.dart';
 import 'package:fluento/features/onboarding/presentation/splash_screen.dart';
-import 'package:fluento/features/profile/presentation/profile_controller.dart';
+import 'package:fluento/features/practice/presentation/practice_hub_screen.dart';
+import 'package:fluento/features/practice/presentation/srs_review_screen.dart';
+import 'package:fluento/features/practice/presentation/word_detail_screen.dart';
+import 'package:fluento/features/practice/presentation/words_collection_screen.dart';
+import 'package:fluento/features/profile/presentation/profile_screen.dart';
+import 'package:fluento/features/profile/presentation/settings_screen.dart';
+import 'package:fluento/features/profile/presentation/share_and_backup_screens.dart';
+import 'package:fluento/features/stats/presentation/stats_screen.dart';
+import 'package:fluento/features/translator/presentation/translator_screen.dart';
+import 'package:fluento/features/tutor/presentation/ai_tutor_screen.dart';
+import 'package:fluento/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,10 +41,22 @@ abstract final class AppRoutes {
 
   static const String profiles = '/profiles';
   static const String gallery = '/gallery';
+  static const String shop = '/shop';
+  static const String achievements = '/achievements';
+  static const String streakHearts = '/streak-hearts';
+  static const String words = '/words';
+  static const String translator = '/translator';
+  static const String tutor = '/tutor';
+  static const String stats = '/stats';
+  static const String settings = '/settings';
+  static const String shareProgress = '/share-progress';
+  static const String qrTransfer = '/qr-transfer';
 
   static const String lessonPattern = '/lesson/:lessonId';
   static const String guidebookPattern = '/guidebook/:unitId';
   static const String jumpAheadPattern = '/jump-ahead/:unitId';
+  static const String wordPattern = '/word/:vocabId';
+  static const String practiceSessionPattern = '/practice-session/:mode';
 
   /// Builds the route path for a specific lesson by [lessonId].
   static String lesson(String lessonId) =>
@@ -45,6 +69,15 @@ abstract final class AppRoutes {
   /// Builds the route path for a unit Jump-Ahead test by [unitId].
   static String jumpAhead(String unitId) =>
       '/jump-ahead/${Uri.encodeComponent(unitId)}';
+
+  /// Builds the route path for a vocabulary word detail page by [vocabId].
+  static String wordDetail(String vocabId) =>
+      '/word/${Uri.encodeComponent(vocabId)}';
+
+  /// Builds the route path for a practice drill session (`smart`, `mistakes`,
+  /// `listening`, or `speaking`).
+  static String practiceSession(String mode) =>
+      '/practice-session/${Uri.encodeComponent(mode)}';
 }
 
 /// Provides the application's [GoRouter] instance.
@@ -89,21 +122,7 @@ final Provider<GoRouter> goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.practice,
                 name: 'practice',
-                builder: (context, state) => const _TabPlaceholderHub(
-                  title: 'Practice Hub',
-                  subtitle:
-                      'Spaced Repetition (SM-2) flashcards, mistake workouts, '
-                      'and offline speaking studio are coming next.',
-                  subtitleUr:
-                      'فلیش کارڈز، غلطیوں کی دہرائی اور بولنے کی مشق یہاں دستیاب ہوگی۔',
-                  mood: MascotMood.thinking,
-                  outfit: MascotOutfit.scholar,
-                  highlights: <String>[
-                    'SM-2 Spaced Repetition Review Queue',
-                    'Mistake Bank Targeted Drills',
-                    'Offline Urdu ↔ English Phrasebook & Audio',
-                  ],
-                ),
+                builder: (context, state) => const PracticeHubScreen(),
               ),
             ],
           ),
@@ -112,21 +131,7 @@ final Provider<GoRouter> goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.quests,
                 name: 'quests',
-                builder: (context, state) => const _TabPlaceholderHub(
-                  title: 'Daily Quests & Shop',
-                  subtitle:
-                      'Complete 3 fresh offline quests each day to earn gems, '
-                      'streak freezes, and Bolt outfits.',
-                  subtitleUr:
-                      'روزانہ اہداف مکمل کریں، جواہرات کمائیں اور نئے ملبوسات حاصل کریں۔',
-                  mood: MascotMood.happy,
-                  outfit: MascotOutfit.cricket,
-                  highlights: <String>[
-                    '3 Rotating Offline Daily Quests',
-                    'Streak Freeze & Weekend Amulet Shop',
-                    'Collectible Bolt Outfits (Scholar, Astronaut, Royal)',
-                  ],
-                ),
+                builder: (context, state) => const QuestsScreen(),
               ),
             ],
           ),
@@ -135,21 +140,7 @@ final Provider<GoRouter> goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.league,
                 name: 'league',
-                builder: (context, state) => const _TabPlaceholderHub(
-                  title: 'Offline Weekly League',
-                  subtitle:
-                      'Compete across 10 tiers from Bronze to Diamond against '
-                      'deterministic offline study rivals.',
-                  subtitleUr:
-                      'برونز سے ڈائمنڈ لیگ تک ہفتہ وار مقابلے میں حصہ لیں۔',
-                  mood: MascotMood.celebrating,
-                  outfit: MascotOutfit.royal,
-                  highlights: <String>[
-                    '10 Weekly Tiers (Bronze → Diamond)',
-                    'Promotion & Demotion Zones',
-                    '100% Offline Deterministic Rivals',
-                  ],
-                ),
+                builder: (context, state) => const LeagueScreen(),
               ),
             ],
           ),
@@ -158,7 +149,7 @@ final Provider<GoRouter> goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.profile,
                 name: 'profile',
-                builder: (context, state) => const _ProfileHubTab(),
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),
@@ -203,6 +194,84 @@ final Provider<GoRouter> goRouterProvider = Provider<GoRouter>((ref) {
         name: 'gallery',
         builder: (context, state) => const DesignSystemGalleryScreen(),
       ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.shop,
+        name: 'shop',
+        builder: (context, state) => const ShopScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.achievements,
+        name: 'achievements',
+        builder: (context, state) => const AchievementsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.streakHearts,
+        name: 'streakHearts',
+        builder: (context, state) => const StreakHeartsHubScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.words,
+        name: 'words',
+        builder: (context, state) => const WordsCollectionScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.wordPattern,
+        name: 'wordDetail',
+        builder: (context, state) {
+          final vocabId = state.pathParameters['vocabId'] ?? '';
+          return WordDetailScreen(vocabId: vocabId);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.practiceSessionPattern,
+        name: 'practiceSession',
+        builder: (context, state) {
+          final mode = state.pathParameters['mode'] ?? PracticeDrillModes.smart;
+          return SrsReviewScreen(mode: mode);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.translator,
+        name: 'translator',
+        builder: (context, state) => const TranslatorScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.tutor,
+        name: 'tutor',
+        builder: (context, state) => const AiTutorScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.stats,
+        name: 'stats',
+        builder: (context, state) => const StatsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.settings,
+        name: 'settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.shareProgress,
+        name: 'shareProgress',
+        builder: (context, state) => const ShareProgressScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.qrTransfer,
+        name: 'qrTransfer',
+        builder: (context, state) => const QrProgressScreen(),
+      ),
     ],
   );
 
@@ -218,14 +287,13 @@ class _AppShellScaffold extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.fluentoPalette;
-    final uiLang = ref.watch(effectiveUiLanguageProvider);
-    final isUrduUi = uiLang == 'ur';
+    final l10n = AppLocalizations.of(context);
 
     final destinations = <NavigationDestination>[
       NavigationDestination(
         icon: const Icon(Icons.map_outlined),
         selectedIcon: Icon(Icons.map_rounded, color: palette.primary),
-        label: isUrduUi ? 'سیکھیں' : 'Learn',
+        label: l10n.navLearn,
       ),
       NavigationDestination(
         icon: const Icon(Icons.fitness_center_outlined),
@@ -233,22 +301,22 @@ class _AppShellScaffold extends ConsumerWidget {
           Icons.fitness_center_rounded,
           color: palette.primary,
         ),
-        label: isUrduUi ? 'مشق' : 'Practice',
+        label: l10n.navPractice,
       ),
       NavigationDestination(
         icon: const Icon(Icons.emoji_events_outlined),
         selectedIcon: Icon(Icons.emoji_events_rounded, color: palette.primary),
-        label: isUrduUi ? 'اہداف' : 'Quests',
+        label: l10n.navQuests,
       ),
       NavigationDestination(
         icon: const Icon(Icons.leaderboard_outlined),
         selectedIcon: Icon(Icons.leaderboard_rounded, color: palette.primary),
-        label: isUrduUi ? 'لیگ' : 'League',
+        label: l10n.navLeague,
       ),
       NavigationDestination(
         icon: const Icon(Icons.person_outline_rounded),
         selectedIcon: Icon(Icons.person_rounded, color: palette.primary),
-        label: isUrduUi ? 'پروفائل' : 'Profile',
+        label: l10n.navProfile,
       ),
     ];
 
@@ -274,247 +342,6 @@ class _AppShellScaffold extends ConsumerWidget {
             destinations: destinations,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _TabPlaceholderHub extends StatelessWidget {
-  const _TabPlaceholderHub({
-    required this.title,
-    required this.subtitle,
-    required this.subtitleUr,
-    required this.mood,
-    required this.outfit,
-    required this.highlights,
-  });
-
-  final String title;
-  final String subtitle;
-  final String subtitleUr;
-  final MascotMood mood;
-  final MascotOutfit outfit;
-  final List<String> highlights;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.fluentoPalette;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      backgroundColor: palette.background,
-      appBar: AppBar(title: Text(title)),
-      body: ListView(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
-        children: <Widget>[
-          Center(
-            child: MascotView(mood: mood, outfit: outfit, size: 124),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: textTheme.headlineMedium,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: palette.muted),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          BidiText(
-            subtitleUr,
-            languageCode: 'ur',
-            textAlign: TextAlign.center,
-            style: AppTypography.forLanguage(
-              'ur',
-              fontSize: 15,
-              color: palette.primaryDark,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          ExerciseCard(
-            backgroundColor: palette.surface,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                for (var i = 0; i < highlights.length; i++) ...<Widget>[
-                  Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.check_circle_rounded,
-                        color: palette.primary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(highlights[i], style: textTheme.bodyMedium),
-                      ),
-                    ],
-                  ),
-                  if (i < highlights.length - 1)
-                    const SizedBox(height: AppSpacing.sm),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProfileHubTab extends ConsumerWidget {
-  const _ProfileHubTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = context.fluentoPalette;
-    final textTheme = Theme.of(context).textTheme;
-    final profile = ref.watch(activeProfileProvider).valueOrNull;
-    final themeMode = ref.watch(themeModeProvider);
-    final reduceMotion = ref.watch(reduceMotionProvider);
-    final actions = ref.read(profileActionsProvider);
-
-    final nativeLang = SupportedLanguage.fromCode(
-      profile?.nativeLanguage ?? 'ur',
-    );
-
-    return Scaffold(
-      backgroundColor: palette.background,
-      appBar: AppBar(
-        title: const Text('Profile & Settings'),
-        actions: <Widget>[
-          IconButton(
-            tooltip: 'Switch learner profile',
-            onPressed: () => context.push(AppRoutes.profiles),
-            icon: const Icon(Icons.switch_account_rounded),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-        children: <Widget>[
-          ExerciseCard(
-            borderColor: palette.primary.withValues(alpha: 0.4),
-            child: Row(
-              children: <Widget>[
-                const MascotView(
-                  mood: MascotMood.happy,
-                  outfit: MascotOutfit.scholar,
-                  size: 72,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        profile?.name ?? 'Learner',
-                        style: textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'CEFR ${profile?.levelCefr ?? 'A1'} • '
-                        '${nativeLang.flagEmoji} ${nativeLang.englishName} • '
-                        '${profile?.dailyGoalXp ?? 20} XP/day',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: palette.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ChunkyButton(
-            label: 'SWITCH / ADD LEARNER PROFILE',
-            variant: ChunkyButtonVariant.secondary,
-            icon: Icons.people_alt_rounded,
-            onPressed: () => context.push(AppRoutes.profiles),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          ChunkyButton(
-            label: 'RETAKE PLACEMENT TEST',
-            variant: ChunkyButtonVariant.secondary,
-            icon: Icons.quiz_rounded,
-            onPressed: () => context.push(AppRoutes.placement),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text('Appearance & Accessibility', style: textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.xs),
-          ExerciseCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text('Theme Mode', style: textTheme.labelLarge),
-                const SizedBox(height: AppSpacing.xs),
-                SegmentedButton<ThemeMode>(
-                  segments: const <ButtonSegment<ThemeMode>>[
-                    ButtonSegment<ThemeMode>(
-                      value: ThemeMode.system,
-                      label: Text('System'),
-                    ),
-                    ButtonSegment<ThemeMode>(
-                      value: ThemeMode.light,
-                      label: Text('Light'),
-                    ),
-                    ButtonSegment<ThemeMode>(
-                      value: ThemeMode.dark,
-                      label: Text('Dark'),
-                    ),
-                  ],
-                  selected: <ThemeMode>{themeMode},
-                  onSelectionChanged: (selection) {
-                    if (selection.isNotEmpty) {
-                      unawaited(actions.setThemeMode(selection.first));
-                    }
-                  },
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Reduce Motion'),
-                  subtitle: const Text(
-                    'Minimizes animations and confetti bursts.',
-                  ),
-                  value: reduceMotion,
-                  onChanged: (value) =>
-                      unawaited(actions.setReduceMotion(value)),
-                ),
-                if (profile != null)
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('Interface in ${nativeLang.nativeName}'),
-                    subtitle: Text(
-                      nativeLang.isRtl
-                          ? 'Switches app layout to RTL (${nativeLang.englishName})'
-                          : 'Uses ${nativeLang.englishName} interface labels',
-                    ),
-                    value: profile.uiLanguage == nativeLang.code,
-                    onChanged: (useNative) {
-                      unawaited(
-                        actions.updateLanguages(
-                          profile.id,
-                          uiLanguage: useNative ? nativeLang.code : 'en',
-                        ),
-                      );
-                    },
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ChunkyButton(
-            label: 'DESIGN SYSTEM GALLERY',
-            variant: ChunkyButtonVariant.ghost,
-            icon: Icons.palette_outlined,
-            onPressed: () => context.push(AppRoutes.gallery),
-          ),
-        ],
       ),
     );
   }
