@@ -1,6 +1,6 @@
 # Fluento Build Status
 
-> Last updated: Phase 7 Complete
+> Last updated: Phase 8 Complete (v0.1.0)
 > Repository: https://github.com/taezeem14/fluento-english-app
 
 ## Phase Progress
@@ -15,7 +15,7 @@
 | Phase 5 | Audio/TTS, speaking scoring, listening, offline translator & dictionary | Complete | [#6](https://github.com/taezeem14/fluento-english-app/issues/6) |
 | Phase 6 | AI Tutor Tiers 1 & 2 (BYOK Gemini/Groq), Tier 3 scaffold & 6 roleplays | Complete | [#7](https://github.com/taezeem14/fluento-english-app/issues/7) |
 | Phase 7 | Notifications, JSON/SQLite backup, QR share, Stats charts, Settings, a11y & ARB localization | Complete | [#8](https://github.com/taezeem14/fluento-english-app/issues/8) |
-| Phase 8 | Performance optimization, integration tests, release config & launch | In Progress | [#9](https://github.com/taezeem14/fluento-english-app/issues/9) |
+| Phase 8 | Performance optimization, integration tests, release config & launch | Complete | [#9](https://github.com/taezeem14/fluento-english-app/issues/9) |
 
 ## Completed
 
@@ -25,6 +25,7 @@
 - GitHub Actions CI/CD workflows (`ci.yml`, `build-apk.yml`, `nightly.yml`, `content-pipeline.yml`).
 - Bundled offline SIL OFL fonts (Nunito + Noto Nastaliq Urdu) and original CC0 SFX chimes.
 - Gamification (`ShopScreen`, `QuestsScreen`, `LeagueScreen`, `AchievementsScreen`, `StreakHeartsHubScreen`), SRS `PracticeHubScreen` + `WordsCollectionScreen`, offline Translator + cached Dictionary, 3-Tier AI Tutor + 6 Roleplays, 6-language ARB localization, daily reminders, QR/JSON/SQLite backup, `StatsScreen`, `ProfileScreen`, and `SettingsScreen`.
+- End-to-end integration journey suites (`integration_test/app_journey_test.dart` and `test/integration_journeys_test.dart`) covering onboarding + placement + lesson completion, 100% airplane-mode bundled lesson + translator, JSON backup export/reset/import restore, and mid-lesson snapshot kill/resume.
 
 ## Stubbed
 
