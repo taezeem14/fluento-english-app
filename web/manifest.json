@@ -1,11 +1,11 @@
 {
-    "name": "fluento",
-    "short_name": "fluento",
+    "name": "Fluento — Offline English for Urdu Speakers",
+    "short_name": "Fluento",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1CB0F6",
+    "theme_color": "#1CB0F6",
+    "description": "100% offline-first Duolingo-style English learning app for Urdu speakers.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
