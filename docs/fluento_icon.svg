@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Fluento Bolt App Icon">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#33C3FF" />
+      <stop offset="55%" stop-color="#1CB0F6" />
+      <stop offset="100%" stop-color="#1480C4" />
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#84D8FF" />
+      <stop offset="45%" stop-color="#2BB8FF" />
+      <stop offset="100%" stop-color="#1899D6" />
+    </linearGradient>
+    <linearGradient id="visorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1D323D" />
+      <stop offset="100%" stop-color="#0F1C22" />
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8FBFF" />
+      <stop offset="55%" stop-color="#4DE6FF" />
+      <stop offset="100%" stop-color="#1CB0F6" stop-opacity="0" />
+    </radialGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0C4A78" flood-opacity="0.32" />
+    </filter>
+  </defs>
+
+  <!-- Rounded Squircle Tile -->
+  <rect x="16" y="16" width="480" height="480" rx="112" ry="112" fill="url(#bgGrad)" />
+  <rect x="24" y="24" width="464" height="210" rx="102" ry="102" fill="#FFFFFF" fill-opacity="0.12" />
+
+  <!-- Subtle bottom 3D rim -->
+  <path d="M 36 392 A 112 112 0 0 0 128 496 L 384 496 A 112 112 0 0 0 476 392 A 112 112 0 0 1 384 472 L 128 472 A 112 112 0 0 1 36 392 Z" fill="#0F6CAB" fill-opacity="0.35" />
+
+  <!-- Antenna Crest & Golden Bolt Tip -->
+  <path d="M 256 128 L 256 78" stroke="#E0F7FF" stroke-width="16" stroke-linecap="round" />
+  <circle cx="256" cy="70" r="22" fill="#FFC800" stroke="#FFF4BF" stroke-width="5" />
+
+  <!-- Bolt Head & Side Ear-Pods -->
+  <rect x="86" y="206" width="44" height="96" rx="22" fill="#0F6CAB" stroke="#84D8FF" stroke-width="6" />
+  <rect x="382" y="206" width="44" height="96" rx="22" fill="#0F6CAB" stroke="#84D8FF" stroke-width="6" />
+
+  <g filter="url(#softShadow)">
+    <rect x="116" y="122" width="280" height="276" rx="134" ry="134" fill="url(#bodyGrad)" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="6" />
+  </g>
+
+  <!-- Face Visor -->
+  <rect x="148" y="172" width="216" height="106" rx="53" ry="53" fill="url(#visorGrad)" stroke="#84D8FF" stroke-opacity="0.55" stroke-width="4" />
+
+  <!-- Expressive Eyes -->
+  <circle cx="212" cy="224" r="28" fill="#FFFFFF" />
+  <circle cx="216" cy="222" r="14" fill="#131F24" />
+  <circle cx="222" cy="214" r="6" fill="#FFFFFF" />
+  <circle cx="206" cy="228" r="3" fill="#84D8FF" />
+
+  <circle cx="300" cy="224" r="28" fill="#FFFFFF" />
+  <circle cx="304" cy="222" r="14" fill="#131F24" />
+  <circle cx="310" cy="214" r="6" fill="#FFFFFF" />
+  <circle cx="294" cy="228" r="3" fill="#84D8FF" />
+
+  <!-- Cute Gold Beak / Smile -->
+  <path d="M 234 288 Q 256 312 278 288 Q 256 296 234 288 Z" fill="#FFC800" />
+  <path d="M 236 288 Q 256 308 276 288" fill="none" stroke="#CC8E00" stroke-width="5" stroke-linecap="round" />
+
+  <!-- Arc-Reactor Lightning Emblem -->
+  <circle cx="256" cy="346" r="38" fill="url(#coreGlow)" />
+  <circle cx="256" cy="346" r="26" fill="#0F1C22" stroke="#84D8FF" stroke-width="4" />
+  <path d="M 260 326 L 243 348 L 255 348 L 250 366 L 269 343 L 257 343 Z" fill="#FFC800" />
+</svg>

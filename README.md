@@ -1,7 +1,6 @@
 <div align="center">
 
-<!-- Mascot / Banner Placeholder: drop real artwork in docs/screenshots/hero_banner.png -->
-<img src="docs/screenshots/hero_banner.png" alt="Fluento — Bolt the Blue Mascot" width="220" />
+<img src="docs/fluento_icon.svg" alt="Fluento — Bolt App Icon" width="160" />
 
 # FLUENTO
 
@@ -32,17 +31,6 @@ Why does it exist?
 - **Data is expensive & spotty.** Most language apps freeze the second your 4G drops. Fluento runs **100% offline in airplane mode** — lessons, Nastaliq Urdu typography, TTS audio, spaced repetition, leagues, achievements, stats, and even a rule-based AI Tutor all live right on your phone.
 - **Privacy isn't optional.** Zero Firebase. Zero ads. Zero telemetry. Zero account walls. Your progress stays in a local SQLite database on your device, and you can export or nuke it whenever you want.
 - **Proper RTL & Nastaliq respect.** Every screen mirrors cleanly in RTL (`Directionality`, `EdgeInsetsDirectional`, bidi-safe mixed English + Urdu sentences, generous Noto Nastaliq Urdu line-height so no *nuqta* ever gets clipped).
-
----
-
-## Screenshots & GIF Gallery
-
-> **Maintainer note:** Drop real screenshots and screen-recordings into [`docs/screenshots/`](docs/screenshots/) using the filenames below and they will light up automatically.
-
-| Onboarding & RTL | Home Learning Path | Lesson Player | AI Tutor & Stats |
-| :---: | :---: | :---: | :---: |
-| ![Onboarding](docs/screenshots/onboarding_ur.png) | ![Learning Path](docs/screenshots/home_path.png) | ![Lesson Player](docs/screenshots/lesson_player.png) | ![Stats & Tutor](docs/screenshots/stats_tutor.png) |
-| *Full Nastaliq Urdu RTL* | *Winding path + crowns* | *12 interactive exercises* | *Offline tutor + heatmaps* |
 
 ---
 
