@@ -142,20 +142,11 @@ class HomePathScreen extends ConsumerWidget {
               hearts: liveHearts,
               regenCountdown: _formatCountdown(nextRegen),
               onProfileTap: () => context.push(AppRoutes.profiles),
-              onTutorTap: () {
-                FluentoToast.show(
-                  context,
-                  message:
-                      'Bolt AI Tutor is ready in Practice & Roleplay mode!',
-                );
-              },
-              onTranslatorTap: () {
-                FluentoToast.show(
-                  context,
-                  message:
-                      'Offline Urdu ↔ English dictionary & translator ready!',
-                );
-              },
+              onStreakTap: () => context.push(AppRoutes.streakHearts),
+              onGemsTap: () => context.push(AppRoutes.shop),
+              onHeartsTap: () => context.push(AppRoutes.streakHearts),
+              onTutorTap: () => context.push(AppRoutes.tutor),
+              onTranslatorTap: () => context.push(AppRoutes.translator),
             ),
             Divider(height: 1, thickness: 1.5, color: palette.border),
             Expanded(
@@ -563,6 +554,9 @@ class _HomeStatusBar extends StatelessWidget {
     required this.hearts,
     required this.regenCountdown,
     required this.onProfileTap,
+    required this.onStreakTap,
+    required this.onGemsTap,
+    required this.onHeartsTap,
     required this.onTutorTap,
     required this.onTranslatorTap,
   });
@@ -574,6 +568,9 @@ class _HomeStatusBar extends StatelessWidget {
   final HeartsSnapshot hearts;
   final String? regenCountdown;
   final VoidCallback onProfileTap;
+  final VoidCallback onStreakTap;
+  final VoidCallback onGemsTap;
+  final VoidCallback onHeartsTap;
   final VoidCallback onTutorTap;
   final VoidCallback onTranslatorTap;
 
@@ -656,13 +653,18 @@ class _HomeStatusBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
-            StreakFlame(days: streakDays, isActiveToday: isStreakActiveToday),
-            GemCounter(gems: gems),
+            StreakFlame(
+              days: streakDays,
+              isActiveToday: isStreakActiveToday,
+              onTap: onStreakTap,
+            ),
+            GemCounter(gems: gems, onTap: onGemsTap),
             HeartCounter(
               hearts: hearts.hearts,
               maxHearts: hearts.maxHearts,
               isUnlimited: hearts.isUnlimited,
               regenCountdown: regenCountdown,
+              onTap: onHeartsTap,
             ),
             IconButton(
               key: const Key('home_ai_tutor_button'),
