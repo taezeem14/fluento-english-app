@@ -25,5 +25,14 @@
   "aiTutor": "اے آئی استاد",
   "translator": "مترجم",
   "guidebook": "رہنما کتابچہ",
-  "designGallery": "ڈیزائن سسٹم گیلری"
+  "designGallery": "ڈیزائن سسٹم گیلری",
+  "achievements": "کامیابیاں",
+  "shareProgress": "پیش رفت شیئر کریں",
+  "qrTransfer": "کیو آر منتقلی",
+  "backupExport": "بیک اپ محفوظ کریں",
+  "backupImport": "بیک اپ بحال کریں",
+  "dailyReminder": "روزانہ سلسلہ یاد دہانی",
+  "developerLogs": "ڈویلپر لاگز",
+  "licensesAndCredits": "لائسنس اور کریڈٹس",
+  "resetProgress": "تمام پیش رفت صاف کریں"
 }

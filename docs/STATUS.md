@@ -1,6 +1,6 @@
 # Fluento Build Status
 
-> Last updated: Phase 3 Complete
+> Last updated: Phase 7 Complete
 > Repository: https://github.com/taezeem14/fluento-english-app
 
 ## Phase Progress
@@ -11,11 +11,11 @@
 | Phase 1 | Drift DB, migrations, seeding, domain logic + tests, Python content pipeline | Complete | [#2](https://github.com/taezeem14/fluento-english-app/issues/2) |
 | Phase 2 | Onboarding, multi-profile, adaptive placement test, Home path, GoRouter | Complete | [#3](https://github.com/taezeem14/fluento-english-app/issues/3) |
 | Phase 3 | Lesson Player & all 12 exercise widgets + state restore | Complete | [#4](https://github.com/taezeem14/fluento-english-app/issues/4) |
-| Phase 4 | Gamification (hearts, streaks, gems, shop, quests, leagues, 40+ achievements) & SRS Practice Hub | Pending | [#5](https://github.com/taezeem14/fluento-english-app/issues/5) |
-| Phase 5 | Audio/TTS, speaking scoring, listening, offline translator & dictionary | Pending | [#6](https://github.com/taezeem14/fluento-english-app/issues/6) |
-| Phase 6 | AI Tutor Tiers 1 & 2 (BYOK Gemini/Groq), Tier 3 scaffold & 6 roleplays | Pending | [#7](https://github.com/taezeem14/fluento-english-app/issues/7) |
-| Phase 7 | Notifications, JSON/SQLite backup, QR share, Stats charts, Settings, a11y & ARB localization | Pending | [#8](https://github.com/taezeem14/fluento-english-app/issues/8) |
-| Phase 8 | Performance optimization, integration tests, release config & launch | Pending | [#9](https://github.com/taezeem14/fluento-english-app/issues/9) |
+| Phase 4 | Gamification (hearts, streaks, gems, shop, quests, leagues, 40+ achievements) & SRS Practice Hub | Complete | [#5](https://github.com/taezeem14/fluento-english-app/issues/5) |
+| Phase 5 | Audio/TTS, speaking scoring, listening, offline translator & dictionary | Complete | [#6](https://github.com/taezeem14/fluento-english-app/issues/6) |
+| Phase 6 | AI Tutor Tiers 1 & 2 (BYOK Gemini/Groq), Tier 3 scaffold & 6 roleplays | Complete | [#7](https://github.com/taezeem14/fluento-english-app/issues/7) |
+| Phase 7 | Notifications, JSON/SQLite backup, QR share, Stats charts, Settings, a11y & ARB localization | Complete | [#8](https://github.com/taezeem14/fluento-english-app/issues/8) |
+| Phase 8 | Performance optimization, integration tests, release config & launch | In Progress | [#9](https://github.com/taezeem14/fluento-english-app/issues/9) |
 
 ## Completed
 
@@ -24,10 +24,12 @@
 - Community health files (`LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `ATTRIBUTIONS.md`, `CODEOWNERS`, Dependabot, PR & issue templates).
 - GitHub Actions CI/CD workflows (`ci.yml`, `build-apk.yml`, `nightly.yml`, `content-pipeline.yml`).
 - Bundled offline SIL OFL fonts (Nunito + Noto Nastaliq Urdu) and original CC0 SFX chimes.
+- Gamification (`ShopScreen`, `QuestsScreen`, `LeagueScreen`, `AchievementsScreen`, `StreakHeartsHubScreen`), SRS `PracticeHubScreen` + `WordsCollectionScreen`, offline Translator + cached Dictionary, 3-Tier AI Tutor + 6 Roleplays, 6-language ARB localization, daily reminders, QR/JSON/SQLite backup, `StatsScreen`, `ProfileScreen`, and `SettingsScreen`.
 
 ## Stubbed
 
-- *None yet.* (Any intentionally stubbed stretch items will be listed here.)
+- **AI Tutor Tier 3 (`on_device_llm`)**: Intentionally behind the `tier3_on_device_llm_enabled` feature flag (`flavour/model slot` ready for local GGUF/llama/MediaPipe runtime in a future release), falling back cleanly to Tier 1 Offline Rule Tutor.
+- **Voice Input / Cloud AI outside offline core**: Graceful no-op/skip behavior when speech recognizer plugin or network is unavailable.
 
 ## Known Issues
 
